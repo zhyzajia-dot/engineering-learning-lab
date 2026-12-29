@@ -3,20 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="张俊豪 · 嵌入式软件与智能硬件作品集 — 60GHz 毫米波康养雷达、RDA-SS01 助眠台灯与已上线商业微信小程序端云闭环">
-  <title>张俊豪 · 嵌入式软件与智能硬件作品集</title>
+  <meta name="description" content="张俊豪 · 嵌入式软件研发个人作品集 — 60GHz 毫米波康养雷达、RDA-SS01 助眠台灯、已上线商业小程序与交互式全链路架构剧场">
+  <title>张俊豪 · 嵌入式软件研发作品集</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+
   <header class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="#hero">
+        <img class="nav-avatar" src="images/avatar.jpg" alt="张俊豪">
         <span>张俊豪</span>
-        <span class="nav-brand-tag">个人作品集</span>
+        <span class="nav-slash">/</span>
+        <span class="nav-brand-en">Portfolio</span>
       </a>
       <nav class="nav-menu" aria-label="主导航">
         <a href="#app-showcase">上线小程序</a>
-        <a href="#oscilloscope">实时示波器</a>
+        <a href="#architecture">系统架构</a>
         <a href="#lamp">助眠台灯</a>
         <a href="#radar">康养雷达</a>
         <a href="#lab">开源与荣誉</a>
@@ -26,38 +30,31 @@
   </header>
 
   <main>
-    <!-- 第 1 幕：纯白 Keynote 首屏 Hero + 三联真机上线小程序 -->
+    <!-- 第 1 幕：纯排版 Apple Keynote 首屏 Hero（彻底去除灰底胶囊） -->
     <section id="hero" class="hero">
       <div class="wrap">
-        <div class="identity-pill">
-          <img src="images/avatar.jpg" alt="张俊豪">
-          <span>张俊豪的嵌入式工程作品集</span>
-          <span class="identity-pill-sep">|</span>
-          <span class="identity-pill-sub">广州理工 · 电子信息工程</span>
-        </div>
-        <h1 class="hero-title">
-          你好，我是张俊豪。
-          <span class="hero-title-muted">把 60GHz 雷达与 ESP32-S3，做到商用级落地。</span>
-        </h1>
+        <p class="hero-kicker">嵌入式软件研发作品集</p>
+        <h1 class="hero-display">张俊豪</h1>
+        <p class="hero-subtitle">让 60GHz 雷达与 ESP32-S3，稳如量产仪器。</p>
         <p class="hero-lead">
           聚焦 ESP32-S3（ESP-IDF / FreeRTOS）商业化量产固件。推进 RDA-SS01 助眠台灯与多型号康养雷达矩阵由原型走向实机夜测落地，打通硬件排错、低内存 OTA 与已上线微信小程序全链路。
         </p>
         <div class="hero-actions">
           <a class="pill-primary" href="#app-showcase">探索上线小程序</a>
-          <a class="pill-link" href="#oscilloscope">体验实时示波器 &rsaquo;</a>
+          <a class="pill-link" href="#architecture">查看系统架构 &rsaquo;</a>
         </div>
 
         <div class="hero-figures" aria-label="核心工程量化指标">
           <div>
-            <div class="figure-val">11.4 万行</div>
+            <div class="figure-val" data-count-to="11.4" data-decimals="1" data-suffix=" 万行">11.4 万行</div>
             <div class="figure-label">固件仓库瘦身<br>应用区余量提至 28%</div>
           </div>
           <div>
-            <div class="figure-val">32 万+ 项</div>
+            <div class="figure-val" data-count-to="32" data-decimals="0" data-suffix=" 万+ 项">32 万+ 项</div>
             <div class="figure-label">串口防截断与心率窗口<br>自动化回归验证</div>
           </div>
           <div>
-            <div class="figure-val">11 KB 堆</div>
+            <div class="figure-val" data-count-to="11" data-decimals="0" data-suffix=" KB 堆">11 KB 堆</div>
             <div class="figure-label">极限低内存环境<br>esp_ota_* 底层直写</div>
           </div>
           <div>
@@ -67,28 +64,29 @@
         </div>
 
         <div class="hero-trio" aria-label="已上线商业微信小程序真机界面预览">
-          <div class="device-frame trio-side">
+          <div id="trioLeft" class="device-frame trio-side">
             <img src="images/app-report-day.jpg" alt="日睡眠结构与质量评分真机界面" data-lightbox-src="images/app-report-day.jpg" data-lightbox-cap="日睡眠报告 · 睡眠结构分期条带、75 分质量评分与 7 天柱状趋势">
           </div>
-          <div class="device-frame trio-center">
+          <div id="trioCenter" class="device-frame trio-center">
             <img src="images/app-radar-live.jpg" alt="睡眠雷达实时体征监测真机界面" data-lightbox-src="images/app-radar-live.jpg" data-lightbox-cap="睡眠雷达首页 · 实时心率 85 bpm、呼吸 15 rpm、体动状态与空间坐标">
           </div>
-          <div class="device-frame trio-side">
+          <div id="trioRight" class="device-frame trio-side">
             <img src="images/app-lamp-device.jpg" alt="4G 助眠台灯设备控制与 OTA 真机界面" data-lightbox-src="images/app-lamp-device.jpg" data-lightbox-cap="设备控制页 · 4G 语音雷达 REA-DA60B41、BLE 配网与在线 OTA 0.7.5">
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 第 2 幕：银灰展厅 · 已上线商业微信小程序 5 屏交互展台 -->
+    <!-- 第 2 幕：银灰展厅 · 已上线商业微信小程序 5 屏双向联动展台 -->
     <section id="app-showcase" class="act act-silver">
       <div class="wrap">
-        <div class="act-head">
-          <h2 class="act-title">已上线小程序，<br>每一帧体征都真实可查。</h2>
-          <p class="act-lead">从 ESP32-S3 毫米波雷达 UART 帧、EMQX / TDengine 时序入库，到微信小程序端到端展示与 BLE 异步配网。点击右侧场景切换真实界面，点击手机画面可放大查看细节。</p>
+        <div class="act-head reveal">
+          <p class="act-kicker">已上线商业小程序</p>
+          <h2 class="act-title">每一帧体征，都真实可查。</h2>
+          <p class="act-lead">从 ESP32-S3 毫米波雷达 UART 帧、EMQX / TDengine 时序入库，到微信小程序端到端展示与 BLE 异步配网。点击切换真实界面，点击手机画面可放大查看细节。</p>
         </div>
 
-        <div class="showcase-grid">
+        <div class="showcase-grid reveal">
           <div class="showcase-phone-col">
             <div class="mobile-screen-tabs" role="tablist" aria-label="移动端小程序界面切换">
               <button class="mobile-tab active" type="button" data-idx="0">实时体征</button>
@@ -155,101 +153,92 @@
       </div>
     </section>
 
-    <!-- 第 3 幕：曜石暗室 · DJI / Pro Display 级交互示波器 -->
-    <section id="oscilloscope" class="act act-obsidian">
+    <!-- 第 3 幕：曜石暗室 · 全链路交互系统架构剧场（替代旧示波器） -->
+    <section id="architecture" class="act act-obsidian">
       <div class="wrap">
-        <div class="act-head center">
-          <h2 class="act-title">曜石暗室。<br>把算法与波形直接交给你试。</h2>
-          <p class="act-lead">无需连接真机，直接在浏览器体验固件里的核心控制逻辑：双尺度体动 EMA 防误触状态机，以及 20kHz / 11-bit 冷暖双路 180° 错相削峰 PWM。</p>
+        <div class="act-head center reveal">
+          <p class="act-kicker">交互式系统架构剧场</p>
+          <h2 class="act-title">每一条数据链路，都经得起拆解。</h2>
+          <p class="act-lead">切换下方三大核心架构视图，点击任意节点即可检视背后的硬件引脚、内存安全机制、回归数据与量产排错方案。</p>
         </div>
 
-        <div class="scope-chamber" aria-label="嵌入式实时波形示波器">
-          <div class="scope-topbar">
-            <div class="segmented" role="tablist">
-              <button id="tabRadar" class="seg-btn active" type="button" role="tab">雷达 EMA 状态机</button>
-              <button id="tabPwm" class="seg-btn" type="button" role="tab">20kHz 错相 PWM</button>
+        <div class="arch-theater reveal" aria-label="全链路交互系统架构剧场">
+          <div class="arch-switcher">
+            <div class="segmented" role="tablist" aria-label="架构场景切换">
+              <button class="seg-btn active" type="button" data-scene="radar-net">60GHz 双网容灾链路</button>
+              <button class="seg-btn" type="button" data-scene="lamp-core">助眠台灯 DRAM 与声光</button>
+              <button class="seg-btn" type="button" data-scene="ble-loop">BLE 异步回读闭环</button>
             </div>
-            <span id="scopeBadge" class="scope-spec">60GHz RADAR · 1Hz EMA</span>
           </div>
 
-          <div class="scope-viewport">
-            <canvas id="scopeCanvas" aria-label="嵌入式实时波形示波器画布"></canvas>
+          <div class="arch-pipeline" role="tablist" aria-label="链路节点">
+            <button class="arch-node active" type="button" data-node="0">
+              <span class="node-tag">NODE 01</span>
+              <h3>GPIO45 一码多板 &amp; 雷达</h3>
+              <p>自动识别 4G / Wi-Fi 底板与多型号模组</p>
+            </button>
+            <div class="flow-conn" aria-hidden="true"></div>
+            <button class="arch-node" type="button" data-node="1">
+              <span class="node-tag">NODE 02</span>
+              <h3>按长度收帧 &amp; 回归验证</h3>
+              <p>杜绝负载字节误判帧尾截断</p>
+            </button>
+            <div class="flow-conn" aria-hidden="true"></div>
+            <button class="arch-node" type="button" data-node="2">
+              <span class="node-tag">NODE 03</span>
+              <h3>Wi-Fi / 4G 双网容灾</h3>
+              <p>3s 探测切网与 60s 周期回切</p>
+            </button>
+            <div class="flow-conn" aria-hidden="true"></div>
+            <button class="arch-node" type="button" data-node="3">
+              <span class="node-tag">NODE 04</span>
+              <h3>11KB 低堆直写 &amp; 云平台</h3>
+              <p>esp_ota_* 底层直写与 EMQX 入库</p>
+            </button>
           </div>
 
-          <div class="scope-dock">
-            <div id="radarControls">
-              <div class="dock-row">
-                <div class="dock-btns">
-                  <button id="btnCalm" class="dark-pill" type="button">平稳浅睡</button>
-                  <button id="btnTurn" class="dark-pill" type="button">短翻身 ≤5s</button>
-                  <button id="btnGetup" class="dark-pill accent" type="button">离床起身触发微光</button>
-                </div>
-              </div>
+          <div id="archInspector" class="arch-inspector" aria-live="polite">
+            <div class="inspector-head">
+              <h3 id="insTitle" class="inspector-title">GPIO45 一码多板 &amp; 雷达</h3>
+              <span id="insBadge" class="inspector-badge">硬件自适应 · PASS</span>
             </div>
-            <div id="pwmControls" style="display:none;">
-              <div class="dock-row">
-                <label class="dock-slider" for="sliderBright">
-                  <span>亮度</span>
-                  <input id="sliderBright" type="range" min="5" max="100" value="65">
-                  <code id="valBright">65%</code>
-                </label>
-                <label class="dock-slider" for="sliderWarm">
-                  <span>暖光占比</span>
-                  <input id="sliderWarm" type="range" min="0" max="100" value="60">
-                  <code id="valWarm">60%</code>
-                </label>
-                <button id="btnTogglePhase" class="dark-pill accent" type="button">180° 错相 (hpoint=1024)</button>
-              </div>
-            </div>
-            <div id="scopeReadout" class="scope-readout"></div>
+            <p id="insDesc" class="inspector-desc"></p>
+            <div id="insMetrics" class="inspector-metrics"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 第 4 幕：纯白展厅 · RDA-SS01 睡眠雷达 AI 助眠台灯（Apple Bento） -->
+    <!-- 第 4 幕：纯白展厅 · RDA-SS01 睡眠雷达 AI 助眠台灯 -->
     <section id="lamp" class="act act-white">
       <div class="wrap">
-        <div class="act-head">
+        <div class="act-head reveal">
           <p class="hardware-header-meta">2026 iCAN 全国总决赛二等奖 · 项目主要负责人 / 嵌入式软件与算法主程</p>
           <h2 class="act-title">RDA-SS01 睡眠雷达助眠台灯</h2>
           <p class="act-lead">融合 60GHz 侧装雷达、AI 语音与云音乐、冷暖双路光疗与 Wi-Fi / ML307C 4G 物联的商用助眠终端，主导核心算法、底层架构与两代主板量产落地。</p>
         </div>
 
         <div class="bento-grid">
-          <div class="studio-slot has-photo span-6" data-photo-base="images/lamp-product" data-caption="RDA-SS01 睡眠雷达助眠台灯整机、iCAN 国二奖牌与专利受理书">
-            <div class="studio-placeholder">
-              <div class="studio-model">RDA-SS01</div>
-              <div class="studio-sub">整机成品影棚展位</div>
-            </div>
-            <img class="studio-photo" src="images/lamp-product.jpg" alt="RDA-SS01 睡眠雷达助眠台灯整机、iCAN 国二奖牌与专利受理书">
-            <span class="studio-badge">整机实拍 &amp; iCAN 奖牌 · 点击放大</span>
+          <div class="studio-slot aspect-hero span-12 reveal">
+            <img class="studio-photo" src="images/lamp-product.jpg" alt="RDA-SS01 睡眠雷达助眠台灯整机、双色温灯盘、白色圆形 PCB、iCAN 奖牌与专利受理书" data-lightbox-src="images/lamp-product.jpg" data-lightbox-cap="RDA-SS01 整机成品、双色温 LED 灯盘、白色圆形 PCB、iCAN 奖牌与专利受理书（原生 1706px 高清）">
+            <span class="studio-badge">整机 · 灯盘 · 圆形 PCB · iCAN 奖牌与专利书</span>
           </div>
 
-          <div class="studio-slot has-photo tone-light span-6" data-photo-base="images/lamp-pcb" data-caption="RDA-SS01 双色温 LED 灯盘与白色圆形主板 PCB 拆解特写">
-            <div class="studio-placeholder">
-              <div class="studio-model">REA-DA60B41</div>
-              <div class="studio-sub">双色温灯盘与圆形 PCB 展位</div>
-            </div>
-            <img class="studio-photo" src="images/lamp-pcb.jpg" alt="RDA-SS01 双色温 LED 灯盘与白色圆形主板 PCB 拆解特写">
-            <span class="studio-badge">灯盘与圆形 PCB · 点击放大</span>
-          </div>
-
-          <div class="bento-card span-6">
+          <div class="bento-card span-6 reveal">
             <div>
               <h3>睡眠感知与主动助眠闭环</h3>
               <p>融合 60GHz 侧装雷达体征与在床帧，设计<strong>非对称双尺度体动 EMA</strong>、短翻身余波减免与 NVS 基线持久化；驱动 <strong>S0~S4 渐进声光助眠</strong>（含 4:6 呼吸包络与低通收窄）及 <strong>4 态双路径起夜微光</strong> 状态机。</p>
             </div>
           </div>
 
-          <div class="bento-card span-6">
+          <div class="bento-card span-6 reveal">
             <div>
               <h3>内存安全与流媒体音频架构</h3>
               <p>攻克<strong>无 XIP-from-PSRAM 写 Flash 崩溃</strong>难题，NVS/OTA 统一投递内部 DRAM 栈并做 <strong>esp_ptr_in_dram()</strong> 校验；落地 <strong>256KB 双缓冲 + 2MB 预取</strong> HTTPS Range 云音乐与 ES8375 语音抢占续播。</p>
             </div>
           </div>
 
-          <div class="bento-card bento-dark span-7">
+          <div class="bento-card bento-dark span-7 reveal">
             <div>
               <div class="bento-metric">300mA &rarr; 零微闪</div>
               <h3>板级排错与硬件改版方案</h3>
@@ -257,7 +246,7 @@
             </div>
           </div>
 
-          <div class="bento-card span-5">
+          <div class="bento-card span-5 reveal">
             <div>
               <div class="bento-metric">&minus;11.4 万行</div>
               <h3>仓库瘦身与双槽 OTA</h3>
@@ -271,44 +260,40 @@
     <!-- 第 5 幕：银灰展厅 · 60GHz 毫米波康养雷达商用平台 -->
     <section id="radar" class="act act-silver">
       <div class="wrap">
-        <div class="act-head">
+        <div class="act-head reveal">
           <p class="hardware-header-meta">商用产品矩阵 · 项目主要负责人 / 嵌入式软件与算法主程</p>
           <h2 class="act-title">60GHz 毫米波康养雷达平台</h2>
           <p class="act-lead">覆盖睡眠（R60ABD1）与两款跌倒/轨迹（R60AFD1 / R60BFD1）商用型号，主导一码多板共性固件、双网容灾、极限低内存 OTA 与端云小程序全链路。</p>
         </div>
 
         <div class="bento-grid">
-          <div class="studio-slot has-photo span-12" data-photo-base="images/radar-product" data-caption="60GHz 毫米波康养雷达商用产品族（圆/方两款外壳与绿/蓝双代主板）">
-            <div class="studio-placeholder">
-              <div class="studio-model">R60ABD1 / AFD1 / BFD1</div>
-              <div class="studio-sub">康养雷达产品族与双代主板实拍</div>
-            </div>
-            <img class="studio-photo" src="images/radar-product.jpg" alt="60GHz 毫米波康养雷达商用产品族（圆/方两款外壳与绿/蓝双代主板）">
-            <span class="studio-badge">雷达成品 &amp; 双代主板 · 点击放大</span>
+          <div class="studio-slot aspect-wide span-12 reveal">
+            <img class="studio-photo" src="images/radar-product.jpg" alt="60GHz 毫米波康养雷达商用产品族（圆/方两款外壳与绿/蓝双代主板）" data-lightbox-src="images/radar-product.jpg" data-lightbox-cap="60GHz 毫米波康养雷达商用产品族与绿/蓝双代主板（1MB 原生大图无损旋正）">
+            <span class="studio-badge">圆/方双外壳 · 绿/蓝双代主板 · 点击放大</span>
           </div>
 
-          <div class="bento-card span-4">
+          <div class="bento-card span-4 reveal">
             <div>
               <h3>GPIO45 一码多板与双网容灾</h3>
               <p>基于 <strong>GPIO45 电平自动识别</strong> 4G/纯 Wi-Fi 底板，实现 Wi-Fi 3s 连通探测、失败无感回退 <strong>ML307C 4G 与 60s 周期回切</strong> 及 QoS0/QoS1 差异投递。</p>
             </div>
           </div>
 
-          <div class="bento-card span-4">
+          <div class="bento-card span-4 reveal">
             <div>
               <h3>多型号跌倒与轨迹引擎</h3>
               <p>优化 R60ABD1 睡眠评分（<strong>45min 会话防误切</strong> 与 32 条环形事件队列）；主导 <strong>R60AFD1 / BFD1 跌倒监测、多目标轨迹与区域学习</strong> 固件开发。</p>
             </div>
           </div>
 
-          <div class="bento-card span-4">
+          <div class="bento-card span-4 reveal">
             <div>
               <h3>BLE 异步配置回读闭环</h3>
               <p>设计 <strong>7 字节兼容广播 + NVS 板型锁存</strong>；打通小程序 &rarr; BLE TLV 异步配置（先回 PROCESSING &rarr; UART 写入 &rarr; <strong>强制回读核验后落盘</strong>），消除配置假成功。</p>
             </div>
           </div>
 
-          <div class="bento-card bento-dark span-12">
+          <div class="bento-card bento-dark span-12 reveal">
             <div class="bento-metric">32 万+ 项回归 · 11 KB 堆 OTA</div>
             <h3>串口防截断与低内存底层直写升级</h3>
             <p>修复串口负载字节误判帧尾截断问题，实现按长度收帧、坏包重同步并通过 <strong>22 万+ 收帧与 10.5 万+ 心率窗口 Python 自动化回归</strong>。针对仅余 <strong>11KB 内部堆</strong> 的极限 OTA 失败场景，重构为 <strong>esp_ota_* 底层直写</strong>（4KB 栈缓冲 + MD5 + 0xE9 校验），稳定支撑量产升级。</p>
@@ -317,15 +302,16 @@
       </div>
     </section>
 
-    <!-- 第 6 幕：纯白展厅 · 开源工程、实测展位与荣誉 -->
+    <!-- 第 6 幕：纯白展厅 · 开源工程、电赛实车与荣誉（证书可点击验真） -->
     <section id="lab" class="act act-white">
       <div class="wrap">
-        <div class="act-head">
-          <h2 class="act-title">开源工程与荣誉。</h2>
+        <div class="act-head reveal">
+          <p class="act-kicker">开源工程与竞赛荣誉</p>
+          <h2 class="act-title">每一项成果，都有代码与原件背书。</h2>
           <p class="act-lead">从 ESP32-S3 毫米波雷达协议栈，到 TI MSPM0G3507 闭环 PID 小车与嘉楠 K230 视觉追踪云台，全部源码已在 GitHub 公开。</p>
         </div>
 
-        <div class="split-layout">
+        <div class="split-layout reveal">
           <div>
             <p class="list-heading">GitHub 开源子工程</p>
             <div class="repo-rows">
@@ -356,26 +342,29 @@
           </div>
 
           <div>
-            <div class="studio-slot has-photo tone-light" data-photo-base="images/mspm0-car" data-caption="2026 全国电赛广东二等奖 · TI MSPM0G3507 + K230 闭环 PID 实车">
-              <div class="studio-placeholder">
-                <div class="studio-model">MSPM0 + K230</div>
-                <div class="studio-sub">全国电赛实车实拍</div>
-              </div>
-              <img class="studio-photo" src="images/mspm0-car.jpg" alt="2026 全国电赛广东二等奖 · TI MSPM0G3507 + K230 闭环 PID 实车">
+            <div class="studio-slot aspect-car">
+              <img class="studio-photo" src="images/mspm0-car.jpg" alt="2026 全国电赛广东二等奖 · TI MSPM0G3507 + K230 闭环 PID 实车" data-lightbox-src="images/mspm0-car.jpg" data-lightbox-cap="2026 全国电赛广东二等奖 · TI MSPM0G3507 + K230 闭环 PID 实车（原生 1706px）">
               <span class="studio-badge">2026 电赛实车 · 点击放大</span>
             </div>
 
             <div class="honor-list" aria-label="竞赛获奖与实习经历">
-              <div class="honor-item">
-                <strong>2026 年 iCAN 大学生创新创业大赛 创新赛道全国总决赛 二等奖</strong>
+              <div class="honor-item clickable" role="button" tabindex="0" data-lightbox-src="images/award-ican.jpg" data-lightbox-cap="2026 年 iCAN 大学生创新创业大赛 创新赛道全国总决赛 二等奖（证书号：iCANCX20261129-0320）">
+                <div class="honor-top">
+                  <strong>2026 年 iCAN 大学生创新创业大赛 全国总决赛 二等奖</strong>
+                  <span class="honor-verify">查看证书</span>
+                </div>
                 <span>国家级赛事 · 2026.11 · 《光眠智芯》 · 证书号 iCANCX20261129-0320</span>
               </div>
               <div class="honor-item">
-                <strong>2026 年全国大学生电子设计竞赛（广东赛区）二等奖</strong>
+                <div class="honor-top">
+                  <strong>2026 年全国大学生电子设计竞赛（广东赛区）二等奖</strong>
+                </div>
                 <span>省级电子与嵌入式学科竞赛 · 2026.08 · TI MSPM0 平台</span>
               </div>
               <div class="honor-item">
-                <strong>深圳市科锐泰光电有限公司 · 嵌入式软件研发实习生</strong>
+                <div class="honor-top">
+                  <strong>深圳市科锐泰光电有限公司 · 嵌入式软件研发实习生</strong>
+                </div>
                 <span>智能康养产品线 · 2026.08 – 2026.12</span>
               </div>
             </div>
