@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="张俊豪 · 嵌入式软件研发作品集 — 60GHz 毫米波康养雷达矩阵、RDA-SS01 睡眠雷达 AI 助眠台灯与 ESP32-S3 商业化固件实践">
+  <title>张俊豪 · 嵌入式软件研发作品集</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#hero">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>张俊豪</span>
+        <span class="brand-sub">Embedded Firmware · 60GHz Radar &amp; ESP32-S3</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#lamp">助眠台灯</a>
+        <a href="#radar">康养雷达矩阵</a>
+        <a href="#lab">开源与获奖</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <a class="nav-gh" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">GitHub 开源工程 ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="hero" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>广州理工学院 · 电子信息工程（2024 级）· 嵌入式软件研发实习生</span>
+          </div>
+          <h1 class="hero-title">把 60GHz 毫米波雷达与 ESP32-S3 固件，打磨到商业化夜测级稳定</h1>
+          <p class="hero-desc">
+            2026.08–2026.12 于<strong>深圳市科锐泰光电有限公司</strong>智能康养产品线实习，作为主程推进
+            <strong>RDA-SS01 助眠台灯</strong>与<strong>60GHz 康养雷达矩阵</strong>由原型走向多板型商用落地，
+            覆盖底层内存安全、双网容灾、原理图排错与端云小程序全链路联调。
+          </p>
+          <div class="hero-metrics">
+            <div class="metric-box">
+              <div class="metric-val">11.4 万行</div>
+              <div class="metric-label">固件仓库瘦身 · 应用区余量 28%</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">32 万+ 项</div>
+              <div class="metric-label">串口防截断与心率窗口自动化回归</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">11 KB 堆</div>
+              <div class="metric-label">极低内存 esp_ota_* 底层直写升级</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">20 kHz / 180°</div>
+              <div class="metric-label">11-bit 冷暖双路错相削峰调光</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#lamp">查看商用硬件项目 ↓</a>
+            <a class="btn btn-secondary" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">GitHub 开源工程 ↗</a>
+          </div>
+        </div>
+
+        <aside class="scope-bench" aria-label="嵌入式交互示波器演示台">
+          <div class="scope-head">
+            <div class="scope-tabs" role="tablist">
+              <button id="tabRadar" class="scope-tab active" type="button" role="tab">雷达 EMA 状态机</button>
+              <button id="tabPwm" class="scope-tab" type="button" role="tab">20kHz 错相 PWM</button>
+            </div>
+            <span id="scopeBadge" class="scope-badge">60GHz RADAR · 1Hz EMA</span>
+          </div>
+          <div class="scope-screen">
+            <canvas id="scopeCanvas" aria-label="嵌入式实时波形示波器"></canvas>
+          </div>
+          <div class="scope-controls">
+            <div id="radarControls">
+              <div class="ctrl-row">
+                <div class="ctrl-buttons">
+                  <button id="btnCalm" class="mini-btn" type="button">平稳浅睡</button>
+                  <button id="btnTurn" class="mini-btn" type="button">短翻身 ≤5s</button>
+                  <button id="btnGetup" class="mini-btn accent" type="button">离床起身触发微光</button>
+                </div>
+              </div>
+            </div>
+            <div id="pwmControls" style="display:none;">
+              <div class="ctrl-row">
+                <label class="slider-group" for="sliderBright">
+                  <span>亮度</span>
+                  <input id="sliderBright" type="range" min="5" max="100" value="65">
+                  <code id="valBright">65%</code>
+                </label>
+                <label class="slider-group" for="sliderWarm">
+                  <span>暖光占比</span>
+                  <input id="sliderWarm" type="range" min="0" max="100" value="60">
+                  <code id="valWarm">60%</code>
+                </label>
+                <button id="btnTogglePhase" class="mini-btn accent" type="button">当前：180° 错相 (hpoint=1024)</button>
+              </div>
+            </div>
+            <div id="scopeReadout" class="scope-readout"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="lamp" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>01 · RDA-SS01 睡眠雷达 AI 助眠台灯（《光眠智芯》商用终端）</h2>
+            <p class="section-sub">面向商业化助眠智能终端，融合 60GHz 雷达、AI 语音/云音乐、双路光疗与 Wi-Fi/4G 物联，主导算法、底层固件与两代主板适配。</p>
+          </div>
+          <span class="role-pill">2026 iCAN 国二 · 项目主要负责人 / 嵌入式软件与算法主程</span>
+        </div>
+
+        <div class="stack-strip">
+          <span class="chip">ESP32-S3</span>
+          <span class="chip">ESP-IDF 5.5</span>
+          <span class="chip">FreeRTOS</span>
+          <span class="chip">60GHz 雷达</span>
+          <span class="chip">ES8375 I2S</span>
+          <span class="chip">LEDC 错相 PWM</span>
+          <span class="chip">ML307C 4G</span>
+          <span class="chip">BLE TLV / MQTT</span>
+        </div>
+
+        <div class="media-grid">
+          <figure class="media-slot" data-photo-base="images/lamp-product" data-caption="RDA-SS01 睡眠雷达 AI 助眠台灯整机成品实拍">
+            <div class="media-stage">
+              <svg class="blueprint" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RDA-SS01 助眠台灯整机工程蓝图">
+                <defs>
+                  <pattern id="bpGridLamp" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M24 0H0V24" fill="none" stroke="#1e2d45" stroke-width="0.8"/>
+                  </pattern>
+                  <radialGradient id="lampGlow" cx="50%" cy="46%" r="36%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+                    <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.08"/>
+                    <stop offset="100%" stop-color="#0d131f" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="640" height="400" fill="#0d131f"/>
+                <rect width="640" height="400" fill="url(#bpGridLamp)"/>
+                <ellipse cx="300" cy="182" rx="165" ry="120" fill="url(#lampGlow)"/>
+                <!-- 60GHz 波束 -->
+                <path d="M300 132 L456 68 A170 170 0 0 1 478 212 Z" fill="rgba(34,211,238,0.09)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="5 4"/>
+                <path d="M342 126 A48 48 0 0 1 356 172" fill="none" stroke="#22d3ee" stroke-width="1.3" opacity="0.8"/>
+                <path d="M376 112 A88 88 0 0 1 398 188" fill="none" stroke="#22d3ee" stroke-width="1.1" opacity="0.55"/>
+                <!-- 台灯轮廓 -->
+                <rect x="228" y="302" width="144" height="18" rx="9" fill="#152236" stroke="#60a5fa" stroke-width="1.8"/>
+                <rect x="256" y="290" width="88" height="12" rx="4" fill="#111826" stroke="#3b82f6" stroke-width="1.2"/>
+                <path d="M294 290 L294 176 Q294 148 256 142" fill="none" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/>
+                <path d="M210 156 C210 108 320 104 338 148 L322 178 C292 162 238 162 210 156 Z" fill="#17243a" stroke="#60a5fa" stroke-width="1.8"/>
+                <path d="M222 160 C252 172 292 172 316 176" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- 标注 -->
+                <line x1="398" y1="138" x2="486" y2="96" stroke="#22d3ee" stroke-width="1"/>
+                <text x="492" y="94" fill="#67e8f9" font-size="11.5" font-family="Consolas, Microsoft YaHei, sans-serif">60GHz 雷达扇区</text>
+                <text x="492" y="110" fill="#7f91ad" font-size="10.5" font-family="Consolas, sans-serif">EMA(α=0.3 / 0.01)</text>
+                <line x1="210" y1="148" x2="96" y2="132" stroke="#f59e0b" stroke-width="1"/>
+                <text x="42" y="102" fill="#fcd34d" font-size="11.5" font-family="Consolas, Microsoft YaHei, sans-serif">冷暖双路 4:6 呼吸光</text>
+                <text x="42" y="118" fill="#7f91ad" font-size="10.5" font-family="Consolas, sans-serif">20kHz / 11-bit · 180°错相</text>
+                <line x1="300" y1="320" x2="300" y2="346" stroke="#3b82f6" stroke-width="1"/>
+                <text x="208" y="362" fill="#93c5fd" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">RDA-SS01 整机实拍槽位 · images/lamp-product.*</text>
+                <text x="24" y="30" fill="#60a5fa" font-size="11" font-family="Consolas, sans-serif">BLUEPRINT · A1 // PRODUCT ENCLOSURE</text>
+                <text x="536" y="30" fill="#7f91ad" font-size="11" font-family="Consolas, sans-serif">SCALE 1:2</text>
+              </svg>
+              <img class="real-photo" alt="RDA-SS01 睡眠雷达 AI 助眠台灯整机成品实拍">
+            </div>
+            <figcaption class="media-caption">
+              <strong>RDA-SS01 整机成品</strong>
+              <span class="media-tag">待放入实拍 · 默认矢量工程图</span>
+            </figcaption>
+          </figure>
+
+          <figure class="media-slot" data-photo-base="images/lamp-pcb" data-caption="RDA-SS01 双代主板（HTR3229 / TM1637）与星型供电布局">
+            <div class="media-stage">
+              <svg class="blueprint" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RDA-SS01 双代主板 PCB 布局工程蓝图">
+                <rect width="640" height="400" fill="#0d131f"/>
+                <rect width="640" height="400" fill="url(#bpGridLamp)"/>
+                <!-- PCB 外框 -->
+                <rect x="86" y="54" width="468" height="270" rx="14" fill="#101a2b" stroke="#3b82f6" stroke-width="1.8"/>
+                <circle cx="106" cy="74" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <circle cx="534" cy="74" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <circle cx="106" cy="304" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <circle cx="534" cy="304" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <!-- 核心模块 -->
+                <rect x="242" y="100" width="136" height="104" rx="6" fill="#15233b" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="272" y="146" fill="#e6edf7" font-size="13" font-weight="700" font-family="Consolas, sans-serif">ESP32-S3</text>
+                <text x="256" y="166" fill="#7f91ad" font-size="10.5" font-family="Consolas, sans-serif">PSRAM / Flash · NVS</text>
+                <rect x="116" y="96" width="102" height="72" rx="6" fill="#132234" stroke="#22d3ee" stroke-width="1.3"/>
+                <text x="128" y="128" fill="#67e8f9" font-size="11.5" font-weight="700" font-family="Consolas, sans-serif">60GHz Radar</text>
+                <text x="128" y="146" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">300mA 脉冲隔离</text>
+                <rect x="404" y="96" width="120" height="72" rx="6" fill="#152236" stroke="#10b981" stroke-width="1.3"/>
+                <text x="418" y="128" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="Consolas, sans-serif">ES8375 I2S</text>
+                <text x="418" y="146" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">语音抢占 + 云音乐</text>
+                <rect x="404" y="196" width="120" height="78" rx="6" fill="#192030" stroke="#f59e0b" stroke-width="1.3"/>
+                <text x="418" y="230" fill="#fcd34d" font-size="11.5" font-weight="700" font-family="Consolas, sans-serif">HTR3229/TM1637</text>
+                <text x="418" y="248" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">I2C锁清障 · 双板兼容</text>
+                <rect x="116" y="206" width="244" height="68" rx="6" fill="#182235" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <text x="134" y="236" fill="#fcd34d" font-size="11.5" font-weight="700" font-family="Consolas, Microsoft YaHei, sans-serif">+5V 星型供电隔离 &amp; 双路恒流 PWM</text>
+                <text x="134" y="255" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">GPIO11 冷光 / CH2 暖光 · 抑制雷达耦合微闪</text>
+                <!-- 总线 -->
+                <line x1="218" y1="132" x2="242" y2="132" stroke="#22d3ee" stroke-width="1.6"/>
+                <line x1="378" y1="132" x2="404" y2="132" stroke="#10b981" stroke-width="1.6"/>
+                <line x1="310" y1="204" x2="310" y2="206" stroke="#f59e0b" stroke-width="1.6"/>
+                <line x1="378" y1="184" x2="404" y2="220" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 2"/>
+                <text x="208" y="362" fill="#93c5fd" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">双代主板 PCB 实拍槽位 · images/lamp-pcb.*</text>
+                <text x="24" y="30" fill="#60a5fa" font-size="11" font-family="Consolas, sans-serif">BLUEPRINT · A2 // MAINBOARD TOPOLOGY</text>
+                <text x="530" y="30" fill="#7f91ad" font-size="11" font-family="Consolas, sans-serif">REV A / B</text>
+              </svg>
+              <img class="real-photo" alt="RDA-SS01 双代主板（HTR3229 / TM1637）与星型供电布局">
+            </div>
+            <figcaption class="media-caption">
+              <strong>双代主板 &amp; 星型供电布局</strong>
+              <span class="media-tag">待放入实拍 · 默认矢量工程图</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="arch-panel">
+          <div class="arch-title">
+            系统软件与内存安全架构图
+            <span>无 XIP-from-PSRAM 约束下的 DRAM 栈安全投递 · 声光闭环 · 双模物联</span>
+          </div>
+          <div class="arch-svg-wrap">
+            <svg viewBox="0 0 920 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RDA-SS01 系统软件与内存安全架构图">
+              <defs>
+                <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10Z" fill="#60a5fa"/>
+                </marker>
+                <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10Z" fill="#22d3ee"/>
+                </marker>
+              </defs>
+              <!-- 背景分区 -->
+              <rect x="8" y="10" width="194" height="266" rx="8" fill="#0d131f" stroke="#223047"/>
+              <rect x="228" y="10" width="244" height="266" rx="8" fill="#0d131f" stroke="#324666"/>
+              <rect x="498" y="10" width="204" height="266" rx="8" fill="#0d131f" stroke="#223047"/>
+              <rect x="728" y="10" width="184" height="266" rx="8" fill="#0d131f" stroke="#223047"/>
+              <text x="22" y="34" fill="#60a5fa" font-size="11.5" font-weight="700" font-family="Consolas, Microsoft YaHei, sans-serif">1. 感知与交互层</text>
+              <text x="242" y="34" fill="#67e8f9" font-size="11.5" font-weight="700" font-family="Consolas, Microsoft YaHei, sans-serif">2. 核心状态机 &amp; 安全网关</text>
+              <text x="512" y="34" fill="#fcd34d" font-size="11.5" font-weight="700" font-family="Consolas, Microsoft YaHei, sans-serif">3. 声光执行与流媒体</text>
+              <text x="742" y="34" fill="#6ee7b7" font-size="11.5" font-weight="700" font-family="Consolas, Microsoft YaHei, sans-serif">4. 物联与双槽升级</text>
+              <!-- 列 1 -->
+              <rect x="22" y="54" width="166" height="58" rx="6" fill="#132234" stroke="#22d3ee"/>
+              <text x="34" y="78" fill="#e6edf7" font-size="12" font-weight="700">60GHz 毫米波雷达</text>
+              <text x="34" y="96" fill="#7f91ad" font-size="10.5">在床帧 / 呼吸心率 / 体动</text>
+              <rect x="22" y="128" width="166" height="58" rx="6" fill="#151e2f" stroke="#3b82f6"/>
+              <text x="34" y="152" fill="#e6edf7" font-size="12" font-weight="700">双代面板与触控</text>
+              <text x="34" y="170" fill="#7f91ad" font-size="10.5">HTR3229 / TM1637 兼容</text>
+              <rect x="22" y="202" width="166" height="58" rx="6" fill="#151e2f" stroke="#3b82f6"/>
+              <text x="34" y="226" fill="#e6edf7" font-size="12" font-weight="700">BLE TLV / 语音唤醒</text>
+              <text x="34" y="244" fill="#7f91ad" font-size="10.5">小程序近场控制 &amp; 查报告</text>
+              <!-- 列 2 -->
+              <rect x="242" y="54" width="216" height="64" rx="6" fill="#132234" stroke="#22d3ee"/>
+              <text x="254" y="78" fill="#67e8f9" font-size="12" font-weight="700">非对称双尺度体动 EMA</text>
+              <text x="254" y="96" fill="#b4c2d8" font-size="10.5">α=0.3 / 0.01 · 短翻身余波减免</text>
+              <text x="254" y="110" fill="#7f91ad" font-size="10">NVS 基线持久化防重启抖动</text>
+              <rect x="242" y="130" width="216" height="62" rx="6" fill="#15233b" stroke="#60a5fa"/>
+              <text x="254" y="154" fill="#e6edf7" font-size="12" font-weight="700">S0~S4 助眠 &amp; 起夜状态机</text>
+              <text x="254" y="172" fill="#b4c2d8" font-size="10.5">4:6 呼吸包络 + 低通收窄</text>
+              <text x="254" y="185" fill="#7f91ad" font-size="10">4 态双路径起夜微光保护</text>
+              <rect x="242" y="204" width="216" height="56" rx="6" fill="#192133" stroke="#f59e0b"/>
+              <text x="254" y="227" fill="#fcd34d" font-size="12" font-weight="700">内部 DRAM 安全投递栈</text>
+              <text x="254" y="245" fill="#b4c2d8" font-size="10.5">esp_ptr_in_dram() 强校验写 Flash</text>
+              <!-- 列 3 -->
+              <rect x="512" y="54" width="176" height="66" rx="6" fill="#1b2230" stroke="#f59e0b"/>
+              <text x="524" y="78" fill="#fcd34d" font-size="12" font-weight="700">LEDC 双路错相 PWM</text>
+              <text x="524" y="96" fill="#b4c2d8" font-size="10.5">20kHz / 11-bit · 180° 错相</text>
+              <text x="524" y="110" fill="#7f91ad" font-size="10">Q16.16 缓动调光 · 削减纹波</text>
+              <rect x="512" y="136" width="176" height="66" rx="6" fill="#132624" stroke="#10b981"/>
+              <text x="524" y="160" fill="#6ee7b7" font-size="12" font-weight="700">ES8375 音频管线</text>
+              <text x="524" y="178" fill="#b4c2d8" font-size="10.5">256KB 双缓冲 + 2MB 预取</text>
+              <text x="524" y="192" fill="#7f91ad" font-size="10">AI 语音抢占与云音乐续播</text>
+              <rect x="512" y="216" width="176" height="44" rx="6" fill="#151e2f" stroke="#3b82f6"/>
+              <text x="524" y="236" fill="#e6edf7" font-size="11.5" font-weight="700">PSRAM MQTT 缓冲</text>
+              <text x="524" y="251" fill="#7f91ad" font-size="10">保内部堆稳连 WebSocket</text>
+              <!-- 列 4 -->
+              <rect x="742" y="54" width="156" height="66" rx="6" fill="#132624" stroke="#10b981"/>
+              <text x="754" y="78" fill="#6ee7b7" font-size="12" font-weight="700">Wi-Fi / ML307C 4G</text>
+              <text x="754" y="96" fill="#b4c2d8" font-size="10.5">MQTT PUBACK 确认防丢</text>
+              <text x="754" y="110" fill="#7f91ad" font-size="10">远控协议瘦身协同</text>
+              <rect x="742" y="136" width="156" height="66" rx="6" fill="#15233b" stroke="#60a5fa"/>
+              <text x="754" y="160" fill="#93c5fd" font-size="12" font-weight="700">HTTPS 双槽 OTA</text>
+              <text x="754" y="178" fill="#b4c2d8" font-size="10.5">SRAM 栈直写防崩溃</text>
+              <text x="754" y="192" fill="#7f91ad" font-size="10">应用区余量提至 28%</text>
+              <rect x="742" y="216" width="156" height="44" rx="6" fill="#151e2f" stroke="#324666"/>
+              <text x="754" y="236" fill="#e6edf7" font-size="11.5" font-weight="700">云端与小程序</text>
+              <text x="754" y="251" fill="#7f91ad" font-size="10">睡眠报告查询与远控</text>
+              <!-- 连接箭头 -->
+              <line x1="188" y1="83" x2="240" y2="83" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arrCyan)"/>
+              <line x1="188" y1="157" x2="240" y2="157" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+              <line x1="188" y1="231" x2="240" y2="231" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+              <line x1="458" y1="88" x2="510" y2="88" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+              <line x1="458" y1="162" x2="510" y2="162" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+              <line x1="458" y1="234" x2="510" y2="234" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+              <line x1="688" y1="169" x2="740" y2="169" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+              <line x1="688" y1="236" x2="740" y2="92" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrCyan)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <h3>睡眠感知算法与主动助眠闭环</h3>
+            <p>融合 60GHz 雷达体征与在床帧，设计<strong>非对称双尺度体动 EMA</strong>、短翻身余波减免与 NVS 基线持久化；驱动 <strong>S0~S4 渐进声光助眠</strong>（含 4:6 呼吸包络与低通收窄）及 <strong>4 态双路径起夜微光状态机</strong>。</p>
+          </div>
+          <div class="spec-item">
+            <h3>内存安全与音频流媒体架构</h3>
+            <p>攻克无 XIP-from-PSRAM 写 Flash 崩溃难题，NVS/OTA 统一投递内部 DRAM 栈并做 <strong>esp_ptr_in_dram()</strong> 校验；落地 HTTPS Range 云音乐（256KB 双缓冲 + 2MB 预取）与 ES8375 语音抢占续播，MQTT 缓冲迁入 PSRAM 稳连 WebSocket。</p>
+          </div>
+          <div class="spec-item">
+            <h3>多板型驱动与 180° 错相调光</h3>
+            <p>实现 <strong>20kHz/11-bit 双路 180° 错相 PWM</strong> 与 Q16.16 缓动调光，显著降低双路同时拉流峰值纹波；兼容 HTR3229（I2C 锁清障）与 TM1637 两代商用主板。</p>
+          </div>
+          <div class="spec-item">
+            <h3>双模物联、双槽 OTA 与仓库瘦身</h3>
+            <p>落地 Wi-Fi / ML307C 4G MQTT（PUBACK 确认防丢包）、BLE TLV 控制及内部 SRAM 栈双槽 HTTPS OTA；主导仓库瘦身净减 <strong>11.4 万行</strong>（应用区余量提至 28%），协同后端与小程序完成远控协议瘦身及语音查睡眠报告联调。</p>
+          </div>
+        </div>
+
+        <div class="case-callout">
+          <h4>板级硬件排错纪实 · 雷达 300mA 脉冲耦合 +5V 致主灯微闪</h4>
+          <p>量产样机暗光下偶发肉眼可见微闪且峰值偏暗。对照硬件原理图与示波器抓波，定位为 60GHz 雷达模块周期性 <strong>300mA 脉冲电流</strong>通过共享电源路径耦合到 +5V 主供电轨，叠加限流参数偏保守导致；最终输出<strong>星型供电隔离与恒流改版方案</strong>，同步解决 HTR3229 上电异常时的 I2C 总线锁死自动清障。</p>
+        </div>
+      </div>
+    </section>
+    <section id="radar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>02 · 60GHz 毫米波康养雷达商用平台（睡眠 / 跌倒 / 轨迹）</h2>
+            <p class="section-sub">面向商业化康养监护的毫米波雷达产品族（睡眠 + 两款跌倒/轨迹型号），主导共性固件、双网高可用、算法与端云小程序联调。</p>
+          </div>
+          <span class="role-pill">多板型商用矩阵 · 项目主要负责人 / 嵌入式软件与算法主程</span>
+        </div>
+
+        <div class="stack-strip">
+          <span class="chip">ESP32-S3</span>
+          <span class="chip">PlatformIO</span>
+          <span class="chip">R60ABD1 / AFD1 / BFD1</span>
+          <span class="chip">GPIO45 一码多板</span>
+          <span class="chip">Wi-Fi / 4G 双网容灾</span>
+          <span class="chip">BLE TLV</span>
+          <span class="chip">esp_ota_*</span>
+          <span class="chip">EMQX / TDengine</span>
+        </div>
+
+        <div class="media-grid">
+          <figure class="media-slot" data-photo-base="images/radar-product" data-caption="60GHz 毫米波康养雷达产品族（睡眠 / 跌倒 / 轨迹多型号）">
+            <div class="media-stage">
+              <svg class="blueprint" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="60GHz 毫米波康养雷达产品族覆盖蓝图">
+                <defs>
+                  <pattern id="bpGridRadar" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M24 0H0V24" fill="none" stroke="#1e2d45" stroke-width="0.8"/>
+                  </pattern>
+                </defs>
+                <rect width="640" height="400" fill="#0d131f"/>
+                <rect width="640" height="400" fill="url(#bpGridRadar)"/>
+                <!-- 吸顶雷达锥形覆盖区 -->
+                <polygon points="320,86 112,306 528,306" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.3" stroke-dasharray="6 4"/>
+                <ellipse cx="320" cy="306" rx="208" ry="26" fill="rgba(34,211,238,0.07)" stroke="#22d3ee" stroke-width="1.2"/>
+                <ellipse cx="320" cy="306" rx="126" ry="15" fill="none" stroke="#22d3ee" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
+                <!-- 雷达外壳 -->
+                <rect x="272" y="60" width="96" height="28" rx="10" fill="#17243a" stroke="#60a5fa" stroke-width="1.8"/>
+                <circle cx="320" cy="74" r="4" fill="#22d3ee"/>
+                <!-- 探测弧线 -->
+                <path d="M276 132 A66 66 0 0 0 364 132" fill="none" stroke="#22d3ee" stroke-width="1.2" opacity="0.85"/>
+                <path d="M246 168 A112 112 0 0 0 394 168" fill="none" stroke="#22d3ee" stroke-width="1.1" opacity="0.6"/>
+                <!-- 跌倒矢量与在床体征 -->
+                <polyline points="212,262 246,274 268,298" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2"/>
+                <circle cx="268" cy="298" r="5" fill="#f59e0b"/>
+                <text x="140" y="252" fill="#fcd34d" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">跌倒 / 轨迹矢量</text>
+                <polyline points="366,246 378,246 386,228 394,262 402,246 416,246 426,238 436,246" fill="none" stroke="#10b981" stroke-width="1.8"/>
+                <text x="366" y="220" fill="#6ee7b7" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">呼吸 / 心率体征</text>
+                <!-- 标注 -->
+                <text x="128" y="80" fill="#93c5fd" font-size="11" font-family="Consolas, sans-serif">R60ABD1 睡眠</text>
+                <text x="412" y="80" fill="#67e8f9" font-size="11" font-family="Consolas, sans-serif">R60AFD1 / BFD1 跌倒</text>
+                <text x="196" y="362" fill="#93c5fd" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">康养雷达成品实拍槽位 · images/radar-product.*</text>
+                <text x="24" y="30" fill="#60a5fa" font-size="11" font-family="Consolas, sans-serif">BLUEPRINT · B1 // 60GHz RADAR MATRIX</text>
+                <text x="518" y="30" fill="#7f91ad" font-size="11" font-family="Consolas, sans-serif">3 MODELS</text>
+              </svg>
+              <img class="real-photo" alt="60GHz 毫米波康养雷达产品族（睡眠 / 跌倒 / 轨迹多型号）">
+            </div>
+            <figcaption class="media-caption">
+              <strong>康养雷达产品族（睡眠 / 跌倒 / 轨迹）</strong>
+              <span class="media-tag">待放入实拍 · 默认矢量工程图</span>
+            </figcaption>
+          </figure>
+
+          <figure class="media-slot" data-photo-base="images/radar-pcb" data-caption="康养雷达商用主板（ESP32-S3 + ML307C 4G + GPIO45 硬件识别）">
+            <div class="media-stage">
+              <svg class="blueprint" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="康养雷达商用主板 PCB 布局工程蓝图">
+                <rect width="640" height="400" fill="#0d131f"/>
+                <rect width="640" height="400" fill="url(#bpGridRadar)"/>
+                <!-- PCB 外框 -->
+                <rect x="86" y="54" width="468" height="270" rx="14" fill="#101a2b" stroke="#3b82f6" stroke-width="1.8"/>
+                <circle cx="106" cy="74" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <circle cx="534" cy="74" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <circle cx="106" cy="304" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <circle cx="534" cy="304" r="6" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
+                <!-- 核心模块 -->
+                <rect x="116" y="96" width="132" height="106" rx="6" fill="#15233b" stroke="#60a5fa" stroke-width="1.5"/>
+                <text x="148" y="138" fill="#e6edf7" font-size="13" font-weight="700" font-family="Consolas, sans-serif">ESP32-S3</text>
+                <text x="128" y="158" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">Wi-Fi / BLE TLV 主控</text>
+                <text x="128" y="176" fill="#67e8f9" font-size="10" font-family="Consolas, sans-serif">11KB堆 esp_ota_*</text>
+                <rect x="276" y="96" width="128" height="106" rx="6" fill="#132624" stroke="#10b981" stroke-width="1.4"/>
+                <text x="296" y="138" fill="#6ee7b7" font-size="12.5" font-weight="700" font-family="Consolas, sans-serif">ML307C 4G</text>
+                <text x="288" y="158" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">蜂窝 AT 限频恢复</text>
+                <text x="288" y="176" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">射频供电纹波诊断</text>
+                <rect x="424" y="96" width="100" height="106" rx="6" fill="#192030" stroke="#f59e0b" stroke-width="1.4"/>
+                <text x="442" y="138" fill="#fcd34d" font-size="12" font-weight="700" font-family="Consolas, sans-serif">GPIO45</text>
+                <text x="434" y="158" fill="#b4c2d8" font-size="10" font-family="Consolas, Microsoft YaHei, sans-serif">硬件电平识别</text>
+                <text x="434" y="176" fill="#7f91ad" font-size="9.5" font-family="Consolas, sans-serif">4G / 纯Wi-Fi</text>
+                <rect x="116" y="220" width="408" height="60" rx="6" fill="#132234" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="4 3"/>
+                <text x="136" y="247" fill="#67e8f9" font-size="11.5" font-weight="700" font-family="Consolas, Microsoft YaHei, sans-serif">UART 雷达防截断接口（按长度收帧 + 坏包重同步）</text>
+                <text x="136" y="266" fill="#7f91ad" font-size="10" font-family="Consolas, sans-serif">兼容 R60ABD1 / R60AFD1 / R60BFD1 · 32 万+ 项自动化回归验证</text>
+                <line x1="248" y1="149" x2="276" y2="149" stroke="#10b981" stroke-width="1.6"/>
+                <line x1="404" y1="149" x2="424" y2="149" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 2"/>
+                <line x1="182" y1="202" x2="182" y2="220" stroke="#22d3ee" stroke-width="1.6"/>
+                <text x="198" y="362" fill="#93c5fd" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">康养雷达主板实拍槽位 · images/radar-pcb.*</text>
+                <text x="24" y="30" fill="#60a5fa" font-size="11" font-family="Consolas, sans-serif">BLUEPRINT · B2 // UNIFIED HARDWARE BOARD</text>
+                <text x="524" y="30" fill="#7f91ad" font-size="11" font-family="Consolas, sans-serif">GPIO45 ID</text>
+              </svg>
+              <img class="real-photo" alt="康养雷达商用主板（ESP32-S3 + ML307C 4G + GPIO45 硬件识别）">
+            </div>
+            <figcaption class="media-caption">
+              <strong>雷达商用主板 &amp; 一码多板设计</strong>
+              <span class="media-tag">待放入实拍 · 默认矢量工程图</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="arch-panel">
+          <div class="arch-title">
+            一码多板、Wi-Fi/4G 双网高可用与低内存 OTA 链路图
+            <span>单套固件自动适配多板型 · 3s 切网容灾 · 11KB 内部堆安全直写 Flash</span>
+          </div>
+          <div class="arch-svg-wrap">
+            <svg viewBox="0 0 920 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="60GHz 康养雷达一码多板与双网容灾链路图">
+              <defs>
+                <marker id="arrBlue2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10Z" fill="#60a5fa"/>
+                </marker>
+                <marker id="arrGreen2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 0L10 5L0 10Z" fill="#10b981"/>
+                </marker>
+              </defs>
+              <!-- 节点 1 -->
+              <rect x="12" y="24" width="154" height="230" rx="8" fill="#0d131f" stroke="#223047"/>
+              <text x="26" y="48" fill="#fcd34d" font-size="11.5" font-weight="700">硬件自适应 &amp; 雷达</text>
+              <rect x="24" y="64" width="130" height="54" rx="6" fill="#192030" stroke="#f59e0b"/>
+              <text x="34" y="88" fill="#fcd34d" font-size="11.5" font-weight="700">GPIO45 电平探测</text>
+              <text x="34" y="105" fill="#b4c2d8" font-size="10">自动区分 4G / 纯 Wi-Fi</text>
+              <rect x="24" y="132" width="130" height="106" rx="6" fill="#132234" stroke="#22d3ee"/>
+              <text x="34" y="156" fill="#67e8f9" font-size="11.5" font-weight="700">多型号雷达阵列</text>
+              <text x="34" y="176" fill="#e6edf7" font-size="10.5">· R60ABD1 睡眠评分</text>
+              <text x="34" y="194" fill="#e6edf7" font-size="10.5">· R60AFD1 跌倒监测</text>
+              <text x="34" y="212" fill="#e6edf7" font-size="10.5">· R60BFD1 区域学习</text>
+              <!-- 节点 2 -->
+              <rect x="194" y="24" width="214" height="230" rx="8" fill="#0d131f" stroke="#324666"/>
+              <text x="208" y="48" fill="#67e8f9" font-size="11.5" font-weight="700">健壮收帧 &amp; 低内存 OTA</text>
+              <rect x="208" y="64" width="186" height="62" rx="6" fill="#132234" stroke="#22d3ee"/>
+              <text x="220" y="86" fill="#e6edf7" font-size="11.5" font-weight="700">UART 按长度收帧</text>
+              <text x="220" y="104" fill="#b4c2d8" font-size="10">防负载误判帧尾 + 坏包重同步</text>
+              <text x="220" y="118" fill="#6ee7b7" font-size="9.5">22万+帧 / 10.5万+心率回归</text>
+              <rect x="208" y="138" width="186" height="46" rx="6" fill="#151e2f" stroke="#3b82f6"/>
+              <text x="220" y="159" fill="#e6edf7" font-size="11" font-weight="700">32 条环形事件队列</text>
+              <text x="220" y="175" fill="#7f91ad" font-size="10">45min 会话防误切 · 体动阈值</text>
+              <rect x="208" y="194" width="186" height="46" rx="6" fill="#192133" stroke="#f59e0b"/>
+              <text x="220" y="214" fill="#fcd34d" font-size="11" font-weight="700">esp_ota_* 底层直写</text>
+              <text x="220" y="230" fill="#b4c2d8" font-size="9.5">11KB堆可用 · 4KB栈/MD5/0xE9</text>
+              <!-- 节点 3 -->
+              <rect x="436" y="24" width="218" height="230" rx="8" fill="#0d131f" stroke="#223047"/>
+              <text x="450" y="48" fill="#6ee7b7" font-size="11.5" font-weight="700">Wi-Fi / 4G 双网容灾引擎</text>
+              <rect x="450" y="64" width="190" height="58" rx="6" fill="#132624" stroke="#10b981"/>
+              <text x="462" y="88" fill="#6ee7b7" font-size="11.5" font-weight="700">Wi-Fi 主链路（3s 探测）</text>
+              <text x="462" y="106" fill="#b4c2d8" font-size="10">失败自动切 4G · 60s 周期回切</text>
+              <rect x="450" y="136" width="190" height="52" rx="6" fill="#15233b" stroke="#60a5fa"/>
+              <text x="462" y="158" fill="#93c5fd" font-size="11.5" font-weight="700">ML307C 4G 备用链路</text>
+              <text x="462" y="175" fill="#b4c2d8" font-size="10">AT 限频恢复 · 射频供电诊断</text>
+              <rect x="450" y="200" width="190" height="40" rx="6" fill="#151e2f" stroke="#324666"/>
+              <text x="462" y="224" fill="#e6edf7" font-size="11" font-weight="700">QoS0 / QoS1 差异化投递</text>
+              <!-- 节点 4 -->
+              <rect x="682" y="24" width="226" height="230" rx="8" fill="#0d131f" stroke="#223047"/>
+              <text x="696" y="48" fill="#60a5fa" font-size="11.5" font-weight="700">端云与小程序闭环</text>
+              <rect x="696" y="64" width="198" height="74" rx="6" fill="#15233b" stroke="#60a5fa"/>
+              <text x="708" y="88" fill="#e6edf7" font-size="11.5" font-weight="700">Spring Boot 业务平台</text>
+              <text x="708" y="106" fill="#b4c2d8" font-size="10.5">EMQX 消息总线 + MySQL</text>
+              <text x="708" y="124" fill="#67e8f9" font-size="10">TDengine 时序体征存储</text>
+              <rect x="696" y="152" width="198" height="88" rx="6" fill="#132234" stroke="#22d3ee"/>
+              <text x="708" y="176" fill="#67e8f9" font-size="11.5" font-weight="700">uni-app 微信小程序</text>
+              <text x="708" y="196" fill="#b4c2d8" font-size="10">BLE TLV → UART 写入配置</text>
+              <text x="708" y="213" fill="#b4c2d8" font-size="10">强制回读核验后落盘确认</text>
+              <text x="708" y="229" fill="#6ee7b7" font-size="9.5">统一多型号物模型与告警同步</text>
+              <!-- 连接线 -->
+              <line x1="166" y1="185" x2="192" y2="102" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue2)"/>
+              <line x1="166" y1="92" x2="192" y2="92" stroke="#60a5fa" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrBlue2)"/>
+              <line x1="408" y1="100" x2="434" y2="100" stroke="#10b981" stroke-width="1.6" marker-end="url(#arrGreen2)"/>
+              <line x1="408" y1="216" x2="434" y2="216" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arrBlue2)"/>
+              <line x1="654" y1="98" x2="680" y2="98" stroke="#10b981" stroke-width="1.6" marker-end="url(#arrGreen2)"/>
+              <line x1="654" y1="196" x2="680" y2="196" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrBlue2)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <h3>一码多板与 Wi-Fi/4G 双网高可用</h3>
+            <p>基于 <strong>GPIO45 电平自动识别</strong> 4G/纯 Wi-Fi 板型，实现 Wi-Fi 3s 连通探测切网、失败无感回退 <strong>ML307C 4G</strong>、60s 周期回切及 QoS0/QoS1 差异投递，结合蜂窝 AT 限频恢复与射频供电诊断保障长期稳定在线。</p>
+          </div>
+          <div class="spec-item">
+            <h3>串口防截断与 11KB 低内存极限 OTA</h3>
+            <p>修复串口负载误判帧尾截断，实现按长度收帧、坏包重同步并通过 <strong>22 万+ 项收帧与 10.5 万+ 项心率窗口自动化回归</strong>；针对剩余 <strong>11KB 内部堆</strong> OTA 失败难题，重构为 <strong>esp_ota_* 底层直写</strong>（4KB 栈缓冲 + MD5 + 0xE9 校验）。</p>
+          </div>
+          <div class="spec-item">
+            <h3>多型号雷达算法与 BLE 异步配置闭环</h3>
+            <p>整合 R60ABD1 睡眠评分（实测优化体动方差阈值与 45min 会话防误切、32 条环形事件队列）及主导开发的 <strong>R60AFD1 / R60BFD1 跌倒与区域学习</strong>；打通小程序 → BLE TLV → UART 写入并强制回读核验后落盘闭环。</p>
+          </div>
+          <div class="spec-item">
+            <h3>服务器与小程序端到端全链路联调</h3>
+            <p>协同 <strong>Spring Boot（EMQX + MySQL + TDengine）</strong>后端与 <strong>uni-app 微信小程序</strong>统一多款雷达物模型与 BLE 协议表，排查睡眠报告异常切段、跌倒告警推送与状态同步问题，推动全链路商用交付验收。</p>
+          </div>
+        </div>
+
+        <div class="case-callout">
+          <h4>端云联调与商用交付闭环</h4>
+          <p>针对商业化多型号并发测试中暴露的报告异常切段、参数下发偶发假成功等问题，联合后端与小程序建立<strong>“写入 → 强制回读核验 → 确认落盘”</strong>的 BLE 异步协议规范，并沉淀多批次样机烧录与实机夜测验收流程。</p>
+        </div>
+      </div>
+    </section>
+    <section id="lab" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>03 · 开源控制工程、板级实测与竞赛获奖</h2>
+            <p class="section-sub">涵盖 ESP32-S3 雷达回归脚本、TI MSPM0G3507 运动控制与嘉楠 K230 视觉追踪云台等跨平台嵌入式实践。</p>
+          </div>
+          <span class="role-pill">GitHub 60 Commits · 跨平台嵌入式实践</span>
+        </div>
+
+        <div class="lab-layout">
+          <div class="repo-list">
+            <a class="repo-row" href="https://github.com/zhyzajia-dot/engineering-learning-lab/tree/main/esp32-radar" target="_blank" rel="noopener">
+              <div class="repo-top">
+                <span class="repo-name">ESP32-S3 毫米波雷达协议栈与 Python 回归工具</span>
+                <span class="repo-lang">C / C++ · Python</span>
+              </div>
+              <p>串口按长度收帧、坏包重同步解析器及配套自动化回归脚本，支撑 22 万+ 收帧与 10.5 万+ 心率窗口离线验证。</p>
+            </a>
+
+            <a class="repo-row" href="https://github.com/zhyzajia-dot/engineering-learning-lab/tree/main/mspm0-pid-car" target="_blank" rel="noopener">
+              <div class="repo-top">
+                <span class="repo-name">TI MSPM0G3507 闭环 PID 运动控制小车</span>
+                <span class="repo-lang">C · TI MSPM0</span>
+              </div>
+              <p>2026 年全国电赛（广东赛区二等奖）同平台控制实践，涵盖编码器测速、串级 PID 参数整定与定时中断时序优化。</p>
+            </a>
+
+            <a class="repo-row" href="https://github.com/zhyzajia-dot/engineering-learning-lab/tree/main/k230-pid-gimbal" target="_blank" rel="noopener">
+              <div class="repo-top">
+                <span class="repo-name">嘉楠 K230 嵌入式视觉目标追踪云台</span>
+                <span class="repo-lang">Python / YOLO · UART</span>
+              </div>
+              <p>基于端侧 YOLO 模型训练与部署，通过低延迟串口协议驱动双轴舵机云台完成实时目标跟踪闭环。</p>
+            </a>
+
+            <div class="awards-box" aria-label="竞赛获奖与实习经历">
+              <div class="award-item">
+                <strong>2026 年 iCAN 大学生创新创业大赛 创新赛道全国总决赛 二等奖</strong>
+                <span>国家级赛事 · 2026.11 · 项目：《光眠智芯》 · 证书号：iCANCX20261129-0320</span>
+              </div>
+              <div class="award-item">
+                <strong>2026 年全国大学生电子设计竞赛（广东赛区）二等奖</strong>
+                <span>省级重点电子/嵌入式权威赛事 · 2026.08 · TI MSPM0 平台</span>
+              </div>
+              <div class="award-item">
+                <strong>深圳市科锐泰光电有限公司 · 嵌入式软件研发实习生（智能康养产品线）</strong>
+                <span>2026.08 – 2026.12 · 负责商用雷达与助眠台灯量产固件研发、跨端协议评审与板级联调</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <figure class="media-slot" data-photo-base="images/bench-debug" data-caption="示波器 PWM 波形实测与多批次样机桌面夜测联调现场">
+              <div class="media-stage">
+                <svg class="blueprint" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="示波器 PWM 波形实测与样机夜测联调蓝图">
+                  <defs>
+                    <pattern id="bpGridBench" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path d="M24 0H0V24" fill="none" stroke="#1e2d45" stroke-width="0.8"/>
+                    </pattern>
+                  </defs>
+                  <rect width="640" height="400" fill="#0d131f"/>
+                  <rect width="640" height="400" fill="url(#bpGridBench)"/>
+                  <!-- 示波器框 -->
+                  <rect x="74" y="68" width="492" height="232" rx="12" fill="#0b1220" stroke="#324666" stroke-width="2"/>
+                  <rect x="96" y="92" width="448" height="168" rx="6" fill="#09101c" stroke="#223047" stroke-width="1.2"/>
+                  <!-- 刻度线 -->
+                  <line x1="96" y1="148" x2="544" y2="148" stroke="#1b2940" stroke-width="1" stroke-dasharray="4 4"/>
+                  <line x1="96" y1="204" x2="544" y2="204" stroke="#1b2940" stroke-width="1" stroke-dasharray="4 4"/>
+                  <line x1="208" y1="92" x2="208" y2="260" stroke="#1b2940" stroke-width="1" stroke-dasharray="4 4"/>
+                  <line x1="320" y1="92" x2="320" y2="260" stroke="#1b2940" stroke-width="1" stroke-dasharray="4 4"/>
+                  <line x1="432" y1="92" x2="432" y2="260" stroke="#1b2940" stroke-width="1" stroke-dasharray="4 4"/>
+                  <!-- CH1 暖光 PWM -->
+                  <polyline points="104,162 128,162 128,116 178,116 178,162 248,162 248,116 298,116 298,162 368,162 368,116 418,116 418,162 488,162 488,116 534,116" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+                  <!-- CH2 冷光 180° 错相 -->
+                  <polyline points="104,228 188,228 188,186 238,186 238,228 308,228 308,186 358,186 358,228 428,228 428,186 478,186 478,228 534,228" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
+                  <text x="108" y="110" fill="#fcd34d" font-size="11" font-family="Consolas, sans-serif">CH1: WARM 20kHz</text>
+                  <text x="108" y="180" fill="#67e8f9" font-size="11" font-family="Consolas, sans-serif">CH2: COLD 180° OFFSET</text>
+                  <text x="108" y="284" fill="#6ee7b7" font-size="11" font-family="Consolas, sans-serif">TRIG: +EDGE  |  TIMEBASE: 20us/div  |  RIPPLE CHECK PASS</text>
+                  <text x="190" y="346" fill="#93c5fd" font-size="11" font-family="Consolas, Microsoft YaHei, sans-serif">示波器与夜测联调槽位 · images/bench-debug.*</text>
+                  <text x="24" y="30" fill="#60a5fa" font-size="11" font-family="Consolas, sans-serif">BLUEPRINT · C1 // OSCILLOSCOPE &amp; BENCH TEST</text>
+                </svg>
+                <img class="real-photo" alt="示波器 PWM 波形实测与多批次样机桌面夜测联调现场">
+              </div>
+              <figcaption class="media-caption">
+                <strong>示波器波形与夜测联调现场</strong>
+                <span class="media-tag">待放入实拍 · 默认矢量工程图</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="contact" class="footer">
+      <div class="container footer-inner">
+        <div class="footer-info">
+          <h3>张俊豪 · 嵌入式软件研发实习生</h3>
+          <p>广州理工学院 · 电子信息工程（2024.09 – 至今）· 欢迎交流嵌入式固件、毫米波雷达与端云硬件工程</p>
+        </div>
+        <div class="footer-links">
+          <a class="btn btn-secondary" href="tel:15775041675">电话：15775041675</a>
+          <a class="btn btn-secondary" href="mailto:3287212462@qq.com">邮箱：3287212462@qq.com</a>
+          <a class="btn btn-primary" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">GitHub 主页 ↗</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="高清实拍图预览">
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-bar">
+      <span id="lightboxCap"></span>
+      <button id="lightboxClose" class="mini-btn" type="button">关闭 (ESC)</button>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
