@@ -339,4 +339,86 @@
     });
     renderArch(false);
   }
+
+  /* ==================== 7. 顶部导航滚动质感、章节高亮与一键复制联系方式 ==================== */
+  const siteNav = document.getElementById("siteNav");
+  const navLinks = Array.from(document.querySelectorAll(".nav-menu a[data-nav-target]"));
+  const navSections = navLinks
+    .map((a) => ({ link: a, el: document.getElementById(a.getAttribute("data-nav-target")) }))
+    .filter((item) => item.el);
+
+  function syncNavState() {
+    const sy = window.scrollY;
+    if (siteNav) siteNav.classList.toggle("scrolled", sy > 18);
+    if (!navSections.length) return;
+    let activeId = "";
+    const probe = sy + 140;
+    for (let i = 0; i < navSections.length; i++) {
+      if (probe >= navSections[i].el.offsetTop) {
+        activeId = navSections[i].el.id;
+      }
+    }
+    navSections.forEach(({ link, el }) => {
+      link.classList.toggle("is-active", el.id === activeId);
+    });
+  }
+  window.addEventListener("scroll", syncNavState, { passive: true });
+  syncNavState();
+
+  const navContactTrigger = document.getElementById("navContactTrigger");
+  const contactDock = document.getElementById("contact-dock");
+  if (navContactTrigger && contactDock) {
+    navContactTrigger.addEventListener("click", () => {
+      contactDock.classList.remove("is-flash");
+      void contactDock.offsetWidth;
+      contactDock.classList.add("is-flash");
+    });
+  }
+
+  const copyToast = document.getElementById("copyToast");
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!copyToast) return;
+    copyToast.textContent = msg;
+    copyToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => copyToast.classList.remove("show"), 2000);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const value = btn.getAttribute("data-copy");
+      const label = btn.getAttribute("data-copy-label") || "内容";
+      try {
+        await copyText(value);
+        showToast(`已复制${label}：${value}`);
+        const hint = btn.querySelector(".contact-hint");
+        if (hint) {
+          btn.classList.add("is-copied");
+          hint.textContent = "已复制";
+          setTimeout(() => {
+            btn.classList.remove("is-copied");
+            hint.textContent = "复制";
+          }, 1800);
+        }
+      } catch (_) {
+        showToast(`请手动复制${label}：${value}`);
+      }
+    });
+  });
 })();

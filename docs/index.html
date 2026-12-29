@@ -10,38 +10,105 @@
 <body>
   <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
 
-  <header class="nav">
+  <header id="siteNav" class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="#hero">
-        <img class="nav-avatar" src="images/avatar.jpg" alt="张俊豪">
-        <span>张俊豪</span>
-        <span class="nav-slash">/</span>
-        <span class="nav-brand-en">Portfolio</span>
+        <span class="nav-avatar-frame">
+          <img class="nav-avatar" src="images/avatar.jpg" alt="张俊豪">
+        </span>
+        <span class="nav-brand-text">
+          <span class="nav-brand-name">张俊豪</span>
+          <span class="nav-brand-role">嵌入式软件研发</span>
+        </span>
       </a>
       <nav class="nav-menu" aria-label="主导航">
-        <a href="#app-showcase">上线小程序</a>
-        <a href="#architecture">系统架构</a>
-        <a href="#lamp">助眠台灯</a>
-        <a href="#radar">康养雷达</a>
-        <a href="#lab">开源与荣誉</a>
+        <a href="#app-showcase" data-nav-target="app-showcase">上线小程序</a>
+        <a href="#architecture" data-nav-target="architecture">系统架构</a>
+        <a href="#lamp" data-nav-target="lamp">助眠台灯</a>
+        <a href="#radar" data-nav-target="radar">康养雷达</a>
+        <a href="#lab" data-nav-target="lab">开源与荣誉</a>
       </nav>
-      <a class="nav-cta" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">GitHub</a>
+      <div class="nav-actions">
+        <a class="nav-contact-btn" href="#contact-dock" id="navContactTrigger">联系方式</a>
+        <a class="nav-cta" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- 第 1 幕：纯排版 Apple Keynote 首屏 Hero（彻底去除灰底胶囊） -->
+    <!-- 第 1 幕：旗舰编辑部双栏首屏 + 高清肖像 + 黄金视线联系对接条 -->
     <section id="hero" class="hero">
       <div class="wrap">
-        <p class="hero-kicker">嵌入式软件研发作品集</p>
-        <h1 class="hero-display">张俊豪</h1>
-        <p class="hero-subtitle">让 60GHz 雷达与 ESP32-S3，稳如量产仪器。</p>
-        <p class="hero-lead">
-          聚焦 ESP32-S3（ESP-IDF / FreeRTOS）商业化量产固件。推进 RDA-SS01 助眠台灯与多型号康养雷达矩阵由原型走向实机夜测落地，打通硬件排错、低内存 OTA 与已上线微信小程序全链路。
-        </p>
-        <div class="hero-actions">
-          <a class="pill-primary" href="#app-showcase">探索上线小程序</a>
-          <a class="pill-link" href="#architecture">查看系统架构 &rsaquo;</a>
+        <div class="hero-stage">
+          <div class="hero-copy">
+            <p class="hero-kicker">
+              <span class="kicker-dot" aria-hidden="true"></span>
+              <span>嵌入式软件研发作品集</span>
+            </p>
+            <h1 class="hero-display">张俊豪</h1>
+            <p class="hero-subtitle">让 60GHz 雷达与 ESP32-S3，稳如量产仪器。</p>
+            <p class="hero-lead">
+              聚焦 ESP32-S3（ESP-IDF / FreeRTOS）商业化量产固件。推进 RDA-SS01 助眠台灯与多型号康养雷达矩阵由原型走向实机夜测落地，打通硬件排错、低内存 OTA 与已上线微信小程序全链路。
+            </p>
+            <div class="hero-actions">
+              <a class="pill-primary" href="#app-showcase">探索上线小程序</a>
+              <a class="pill-secondary" href="#architecture">查看系统架构 <span aria-hidden="true">&rsaquo;</span></a>
+            </div>
+          </div>
+
+          <aside class="hero-portrait-card" aria-label="个人肖像与学术背景">
+            <div class="hero-portrait-frame">
+              <img
+                src="images/portrait.jpg"
+                alt="张俊豪个人肖像"
+                data-lightbox-src="images/portrait.jpg"
+                data-lightbox-cap="张俊豪 · 嵌入式软件研发实习生"
+              >
+            </div>
+            <div class="hero-portrait-meta">
+              <span class="portrait-school">广州理工 · 电子信息工程</span>
+              <span class="portrait-period">2024.09 – 至今</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 首屏黄金视线区：一键直达联系对接条 -->
+        <div id="contact-dock" class="contact-dock" aria-label="快捷联系方式">
+          <div class="contact-dock-head">
+            <span class="contact-dock-title">直接联系</span>
+            <span class="contact-dock-sub">嵌入式软件研发实习生 · 点击一键复制</span>
+          </div>
+          <div class="contact-dock-actions">
+            <div class="contact-chip">
+              <button class="contact-copy-btn" type="button" data-copy="15775041675" data-copy-label="手机号" aria-label="复制手机号 15775041675">
+                <svg class="contact-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span class="contact-val">15775041675</span>
+                <span class="contact-hint">复制</span>
+              </button>
+              <a class="contact-direct-link" href="tel:15775041675" title="直接拨打电话" aria-label="直接拨打 15775041675">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+
+            <div class="contact-chip">
+              <button class="contact-copy-btn" type="button" data-copy="3287212462@qq.com" data-copy-label="邮箱" aria-label="复制邮箱 3287212462@qq.com">
+                <svg class="contact-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span class="contact-val">3287212462@qq.com</span>
+                <span class="contact-hint">复制</span>
+              </button>
+              <a class="contact-direct-link" href="mailto:3287212462@qq.com" title="调用邮件客户端发送邮件" aria-label="发送邮件到 3287212462@qq.com">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+
+            <a class="contact-github-btn" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              <span>GitHub 开源仓</span>
+            </a>
+          </div>
         </div>
 
         <div class="hero-figures" aria-label="核心工程量化指标">
@@ -373,7 +440,7 @@
       </div>
     </section>
 
-    <!-- 第 7 幕：银灰极简页脚 -->
+    <!-- 第 7 幕：极简收尾页脚（主联系对接条已前置至首屏） -->
     <footer id="contact" class="act-silver footer">
       <div class="wrap footer-inner">
         <div>
@@ -381,13 +448,15 @@
           <p class="footer-sub">广州理工 · 电子信息工程（2024.09 – 至今）· 嵌入式软件研发实习生</p>
         </div>
         <div class="footer-links">
-          <a class="footer-btn" href="tel:15775041675">15775041675</a>
-          <a class="footer-btn" href="mailto:3287212462@qq.com">3287212462@qq.com</a>
-          <a class="footer-btn primary" href="https://github.com/zhyzajia-dot/engineering-learning-lab" target="_blank" rel="noopener">GitHub</a>
+          <button class="footer-btn" type="button" data-copy="15775041675" data-copy-label="手机号">15775041675</button>
+          <button class="footer-btn" type="button" data-copy="3287212462@qq.com" data-copy-label="邮箱">3287212462@qq.com</button>
+          <a class="footer-btn primary" href="#hero">回到顶部 &uarr;</a>
         </div>
       </div>
     </footer>
   </main>
+
+  <div id="copyToast" class="copy-toast" role="status" aria-live="polite"></div>
 
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="高清图片预览">
     <img id="lightboxImg" src="" alt="">
