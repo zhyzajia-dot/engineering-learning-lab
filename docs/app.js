@@ -1,17 +1,15 @@
 /**
- * 张俊豪 · 嵌入式作品集交互脚本
- * 1. 双模式交互式工程示波器：
- *    - 模式 A：60GHz 雷达体征 & 非对称双尺度 EMA + 睡眠/起夜状态机实时演示
- *    - 模式 B：20kHz / 11-bit 冷暖双路 180° 错相 LEDC PWM 实时波形与削峰验证
- * 2. 智能实拍照片无缝接管：
- *    - 自动探测 images/ 目录下的成品与主板照片；有图自动覆盖默认矢量工程图并激活灯箱放大；
- *      无图时静默展示精致矢量工程图，保证离线 file:// 与 GitHub Pages 零破图、零报错。
+ * 张俊豪 · 嵌入式软件与智能硬件作品集交互引擎
+ * 1. 灯箱高清预览（支持全部上线小程序截图与硬件实拍图）
+ * 2. 5 屏上线商业小程序真机交互切换展台
+ * 3. 极简影棚实拍图槽位无感接管（有图秒变大片，无图优雅静音）
+ * 4. 曜石暗室双模式高精度嵌入式示波器（60GHz 雷达 EMA + 20kHz 错相 PWM）
  */
 
 (function () {
   "use strict";
 
-  /* ==================== 1. 智能实拍图探测与灯箱 ==================== */
+  /* ==================== 1. 灯箱高清预览 ==================== */
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
   const lightboxCap = document.getElementById("lightboxCap");
@@ -39,12 +37,51 @@
     if (e.key === "Escape") closeLightbox();
   });
 
-  // 自动检查所有声明了 data-photo-src 的展位（支持按顺序尝试 .jpg / .png / .webp）
-  document.querySelectorAll(".media-slot[data-photo-base]").forEach((slot) => {
+  // Hero 三联手机真机图点击放大
+  document.querySelectorAll("[data-lightbox-src]").forEach((el) => {
+    el.addEventListener("click", () => {
+      openLightbox(el.getAttribute("data-lightbox-src"), el.getAttribute("data-lightbox-cap") || "");
+    });
+  });
+
+  /* ==================== 2. 上线商业小程序 5 屏交互切换 ==================== */
+  const activeScreen = document.getElementById("activeScreenImg");
+  const activeCaption = document.getElementById("activeScreenCap");
+  const screenCards = document.querySelectorAll(".screen-card[data-src]");
+
+  if (activeScreen && screenCards.length) {
+    let currentSrc = activeScreen.getAttribute("src");
+    let currentCap = activeCaption ? activeCaption.textContent : "";
+
+    activeScreen.addEventListener("click", () => openLightbox(currentSrc, currentCap));
+
+    screenCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        const nextSrc = card.getAttribute("data-src");
+        const nextCap = card.getAttribute("data-cap") || "";
+        if (!nextSrc || nextSrc === currentSrc) return;
+
+        screenCards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+
+        activeScreen.style.opacity = "0.28";
+        setTimeout(() => {
+          currentSrc = nextSrc;
+          currentCap = nextCap;
+          activeScreen.src = nextSrc;
+          activeScreen.alt = nextCap;
+          if (activeCaption) activeCaption.textContent = nextCap;
+          activeScreen.style.opacity = "1";
+        }, 120);
+      });
+    });
+  }
+
+  /* ==================== 3. 硬件影棚实拍槽位无感接管 ==================== */
+  document.querySelectorAll(".studio-slot[data-photo-base]").forEach((slot) => {
     const base = slot.getAttribute("data-photo-base");
     const caption = slot.getAttribute("data-caption") || "";
-    const imgEl = slot.querySelector("img.real-photo");
-    const tagEl = slot.querySelector(".media-tag");
+    const imgEl = slot.querySelector("img.studio-photo");
     if (!base || !imgEl) return;
 
     const exts = [".jpg", ".jpeg", ".png", ".webp"];
@@ -58,7 +95,6 @@
         imgEl.src = candidate;
         imgEl.alt = caption;
         slot.classList.add("has-photo");
-        if (tagEl) tagEl.textContent = "实拍高清图 · 点击放大";
         imgEl.addEventListener("click", () => openLightbox(candidate, caption));
       };
       probe.onerror = tryNext;
@@ -68,7 +104,7 @@
     tryNext();
   });
 
-  /* ==================== 2. 交互式嵌入式示波器台 ==================== */
+  /* ==================== 4. 曜石暗室精密示波器 ==================== */
   const canvas = document.getElementById("scopeCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -80,7 +116,6 @@
   const scopeBadge = document.getElementById("scopeBadge");
   const scopeReadout = document.getElementById("scopeReadout");
 
-  // 雷达模拟状态
   let mode = "radar"; // 'radar' | 'pwm'
   const N = 160;
   const rawBuf = new Array(N).fill(3.2);
@@ -90,15 +125,14 @@
   let awakeEma = 3.2;
   let sleepEma = 3.4;
   let tick = 0;
-  let burstType = "calm"; // 'calm' | 'turn' | 'getup'
+  let burstType = "calm";
   let burstRemaining = 0;
   let currentStage = "S2 浅睡稳态";
   let nightState = "kIdle";
 
-  // PWM 模拟状态（20kHz, 11-bit = 2048, hpoint = 1024）
-  let pwmBrightness = 65; // 5 ~ 100%
-  let pwmWarmMix = 60; // 0(纯冷) ~ 100(纯暖)
-  let pwmPhaseShift = true; // true = 180° 错相 (hpoint=1024)
+  let pwmBrightness = 65;
+  let pwmWarmMix = 60;
+  let pwmPhaseShift = true;
   let pwmPhaseAnim = 0;
 
   function setMode(next) {
@@ -107,8 +141,7 @@
     tabPwm.classList.toggle("active", mode === "pwm");
     radarControls.style.display = mode === "radar" ? "block" : "none";
     pwmControls.style.display = mode === "pwm" ? "block" : "none";
-    scopeBadge.textContent =
-      mode === "radar" ? "60GHz RADAR · 1Hz EMA" : "LEDC 20kHz · 11-BIT PWM";
+    scopeBadge.textContent = mode === "radar" ? "60GHz RADAR · 1Hz EMA" : "LEDC 20kHz · 11-BIT PWM";
     updateReadout();
     drawFrame();
   }
@@ -136,7 +169,7 @@
     burstType = "getup";
     burstRemaining = 26;
     currentStage = "离床起身检测（DP11=1→0 确认）";
-    nightState = "kProbe → kHold (5%最暖微光)";
+    nightState = "kProbe → kHold (5% 最暖微光)";
     updateReadout();
   });
 
@@ -161,8 +194,9 @@
   btnTogglePhase.addEventListener("click", () => {
     pwmPhaseShift = !pwmPhaseShift;
     btnTogglePhase.textContent = pwmPhaseShift
-      ? "当前：180° 错相 (hpoint=1024)"
-      : "当前：同相叠加 (hpoint=0)";
+      ? "180° 错相 (hpoint=1024)"
+      : "同相叠加 (hpoint=0)";
+    btnTogglePhase.classList.toggle("accent", pwmPhaseShift);
     updateReadout();
   });
 
@@ -177,54 +211,18 @@
       const totalDuty = Math.round((pwmBrightness / 100) * 2048);
       const warmDuty = Math.round((totalDuty * pwmWarmMix) / 100);
       const coldDuty = totalDuty - warmDuty;
-      const overlap = pwmPhaseShift
-        ? Math.max(0, warmDuty + coldDuty - 1024)
-        : Math.min(warmDuty, coldDuty);
+      const overlap = pwmPhaseShift ? Math.max(0, warmDuty + coldDuty - 1024) : Math.min(warmDuty, coldDuty);
       const peakRatio = pwmPhaseShift
         ? overlap > 0
           ? "中低重叠（削峰显著）"
           : "零重叠（瞬态纹波减半）"
-        : "双路同步拉流（峰值电流叠加）";
+        : "双路同步拉流（峰值叠加）";
       scopeReadout.innerHTML =
         `<span>暖路 CH2：<strong>${warmDuty}/2048</strong></span>` +
         `<span>冷路 CH3：<strong>${coldDuty}/2048</strong></span>` +
-        `<span>电源瞬态评估：<strong>${peakRatio}</strong></span>`;
+        `<span>相位模式：<strong>${pwmPhaseShift ? "180° 错相" : "同相"}</strong></span>` +
+        `<span>+5V 电流轮廓：<strong>${peakRatio}</strong></span>`;
     }
-  }
-
-  function stepRadar() {
-    tick++;
-    let raw = 2.6 + Math.sin(tick * 0.14) * 0.9 + (Math.random() - 0.5) * 1.1;
-
-    if (burstRemaining > 0) {
-      if (burstType === "turn") {
-        // 模拟短翻身尖峰 + 快速回落
-        raw = burstRemaining > 6 ? 24 + Math.random() * 14 : 4.2 + Math.random() * 2;
-      } else if (burstType === "getup") {
-        // 模拟高体动持续起夜触发
-        raw = 48 + Math.random() * 24;
-      }
-      burstRemaining--;
-      if (burstRemaining === 0 && burstType === "turn") {
-        currentStage = "余波回静 · 恢复 S2 助眠";
-      } else if (burstRemaining === 0 && burstType === "getup") {
-        currentStage = "回床静止确认 · 20s 缓动渐灭";
-        nightState = "kReturning → kIdle";
-      }
-    }
-
-    raw = Math.max(0.5, Math.min(82, raw));
-    awakeEma = 0.3 * raw + 0.7 * awakeEma;
-    sleepEma = 0.025 * raw + 0.975 * sleepEma;
-
-    rawBuf.push(raw);
-    rawBuf.shift();
-    awakeEmaBuf.push(awakeEma);
-    awakeEmaBuf.shift();
-    sleepEmaBuf.push(sleepEma);
-    sleepEmaBuf.shift();
-
-    if (tick % 4 === 0) updateReadout();
   }
 
   function resizeCanvas() {
@@ -236,158 +234,156 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  function stepRadar() {
+    tick++;
+    let raw = 2.6 + Math.sin(tick * 0.25) * 1.1 + (Math.random() - 0.5) * 1.8;
+    if (burstRemaining > 0) {
+      burstRemaining--;
+      if (burstType === "turn") {
+        raw = 36 + Math.sin(burstRemaining * 0.8) * 18 + Math.random() * 8;
+        if (burstRemaining === 0) {
+          burstType = "calm";
+          currentStage = "S2 浅睡稳态（余波已自动减免）";
+        }
+      } else if (burstType === "getup") {
+        raw = 68 + Math.sin(burstRemaining * 0.6) * 20 + Math.random() * 10;
+        if (burstRemaining === 0) {
+          burstType = "calm";
+          currentStage = "S2 浅睡稳态（回床渐隐）";
+          nightState = "kHold → kFadeOut";
+        }
+      }
+    }
+    raw = Math.max(0, Math.min(100, raw));
+
+    awakeEma = 0.3 * raw + 0.7 * awakeEma;
+    const sleepAlpha = raw > 45 ? 0.008 : 0.035;
+    sleepEma = sleepAlpha * raw + (1 - sleepAlpha) * sleepEma;
+
+    rawBuf.shift(); rawBuf.push(raw);
+    awakeEmaBuf.shift(); awakeEmaBuf.push(awakeEma);
+    sleepEmaBuf.shift(); sleepEmaBuf.push(sleepEma);
+
+    if (tick % 4 === 0) updateReadout();
+  }
+
   function drawGrid(w, h) {
-    ctx.fillStyle = "#070b12";
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#0b0b0e";
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = "rgba(34, 48, 71, 0.55)";
+    ctx.strokeStyle = "rgba(255,255,255,0.055)";
     ctx.lineWidth = 1;
-    const cols = 10;
-    const rows = 5;
-    for (let i = 1; i < cols; i++) {
-      const x = Math.round((w / cols) * i) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
+    for (let x = 0; x <= w; x += Math.max(48, w / 10)) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
     }
-    for (let j = 1; j < rows; j++) {
-      const y = Math.round((h / rows) * j) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
+    for (let y = 0; y <= h; y += h / 5) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
+  }
+
+  function drawSeries(arr, w, h, color, lineWidth, padY) {
+    const plotH = h - padY * 2;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    arr.forEach((v, i) => {
+      const x = (i / (arr.length - 1)) * w;
+      const y = h - padY - (v / 100) * plotH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
   }
 
   function drawRadar(w, h) {
     drawGrid(w, h);
-    const padX = 14;
-    const padTop = 24;
-    const padBot = 20;
-    const plotW = w - padX * 2;
-    const plotH = h - padTop - padBot;
+    const padY = 24;
+    const plotH = h - padY * 2;
 
-    const toY = (v) => padTop + plotH - (Math.min(85, Math.max(0, v)) / 85) * plotH;
+    const threshY = h - padY - (45 / 100) * plotH;
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = "rgba(255, 159, 10, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, threshY); ctx.lineTo(w, threshY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#ff9f0a";
+    ctx.font = "11px SF Mono, Consolas, Microsoft YaHei, sans-serif";
+    ctx.fillText("kProbe 触发阈值 (45)", 12, threshY - 7);
 
-    // 起夜阈值虚线 (45)
-    const y45 = toY(45);
-    ctx.save();
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
-    ctx.beginPath();
-    ctx.moveTo(padX, y45);
-    ctx.lineTo(w - padX, y45);
-    ctx.stroke();
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "10.5px Consolas, monospace";
-    ctx.fillText("kProbe 阈值 (45)", padX + 4, y45 - 5);
-    ctx.restore();
+    drawSeries(rawBuf, w, h, "rgba(161, 161, 166, 0.42)", 1.3, padY);
+    drawSeries(sleepEmaBuf, w, h, "#0a84ff", 2.2, padY);
+    drawSeries(awakeEmaBuf, w, h, "#64d2ff", 2.5, padY);
 
-    // 原始体动柱状底纹
-    ctx.strokeStyle = "rgba(127, 145, 173, 0.35)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < N; i++) {
-      const x = padX + (i / (N - 1)) * plotW;
-      const y = toY(rawBuf[i]);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // 快 EMA (觉醒检测 α=0.3)
-    ctx.strokeStyle = "#22d3ee";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i < N; i++) {
-      const x = padX + (i / (N - 1)) * plotW;
-      const y = toY(awakeEmaBuf[i]);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // 慢 EMA (入睡基线 α=0.01)
-    ctx.strokeStyle = "#3b82f6";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let i = 0; i < N; i++) {
-      const x = padX + (i / (N - 1)) * plotW;
-      const y = toY(sleepEmaBuf[i]);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // 图例
-    ctx.font = "11px Segoe UI, Microsoft YaHei, sans-serif";
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillText("— 原始体动", padX, 14);
-    ctx.fillStyle = "#22d3ee";
-    ctx.fillText("— 快EMA (觉醒)", padX + 78, 14);
-    ctx.fillStyle = "#60a5fa";
-    ctx.fillText("— 慢EMA (入睡)", padX + 182, 14);
+    ctx.font = "11.5px SF Mono, Consolas, Microsoft YaHei, sans-serif";
+    ctx.fillStyle = "rgba(161, 161, 166, 0.85)";
+    ctx.fillText("— 原始体动", 12, 18);
+    ctx.fillStyle = "#64d2ff";
+    ctx.fillText("— 快 EMA（觉醒响应）", 96, 18);
+    ctx.fillStyle = "#0a84ff";
+    ctx.fillText("— 慢 EMA（入睡稳态）", 238, 18);
   }
 
   function drawPwm(w, h) {
     drawGrid(w, h);
     const padX = 16;
     const plotW = w - padX * 2;
-    const periods = 3;
+    const totalDuty = (pwmBrightness / 100) * 2048;
+    const warmFrac = Math.min(1, ((totalDuty * pwmWarmMix) / 100) / 2048);
+    const coldFrac = Math.min(1, (totalDuty - (totalDuty * pwmWarmMix) / 100) / 2048);
+    const coldShift = pwmPhaseShift ? 0.5 : 0;
+    const periods = 4;
 
-    const totalFrac = pwmBrightness / 100;
-    const warmFrac = totalFrac * (pwmWarmMix / 100);
-    const coldFrac = totalFrac * (1 - pwmWarmMix / 100);
-    const coldShift = pwmPhaseShift ? 0.5 : 0.0;
-
-    function drawChannel(yBase, amp, duty, shift, color, label) {
+    function plotWave(baseY, amp, frac, shift, color, label) {
       ctx.fillStyle = color;
-      ctx.font = "11px Consolas, Microsoft YaHei, sans-serif";
-      ctx.fillText(label, padX, yBase - amp - 6);
-
+      ctx.font = "11px SF Mono, Consolas, Microsoft YaHei, sans-serif";
+      ctx.fillText(label, padX, baseY - amp - 7);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.1;
       ctx.beginPath();
-      const steps = 260;
+      const steps = 280;
       for (let i = 0; i <= steps; i++) {
         const x = padX + (i / steps) * plotW;
-        const phase = ((i / steps) * periods + pwmPhaseAnim - shift + 10) % 1;
-        const high = duty > 0.002 && phase < duty;
-        const y = high ? yBase - amp : yBase;
+        const ph = ((i / steps) * periods + pwmPhaseAnim - shift + 10) % 1;
+        const high = frac > 0.002 && ph < frac;
+        const y = high ? baseY - amp : baseY;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
-    drawChannel(82, 34, warmFrac, 0, "#f59e0b", "CH2 暖光 GPIO12 (hpoint=0)");
-    drawChannel(
-      148,
-      34,
+    const r1 = Math.round(h * 0.28);
+    const r2 = Math.round(h * 0.58);
+    const r3 = Math.round(h * 0.90);
+    const amp = Math.round(h * 0.14);
+
+    plotWave(r1, amp, warmFrac, 0, "#ff9f0a", "CH2 暖光 GPIO12（hpoint=0 · 基准相）");
+    plotWave(
+      r2,
+      amp,
       coldFrac,
       coldShift,
-      "#38bdf8",
-      pwmPhaseShift ? "CH3 冷光 GPIO11 (hpoint=1024 · 180°错相)" : "CH3 冷光 GPIO11 (hpoint=0 · 同相)"
+      "#64d2ff",
+      pwmPhaseShift ? "CH3 冷光 GPIO11（hpoint=1024 · 180° 错相）" : "CH3 冷光 GPIO11（hpoint=0 · 同相）"
     );
 
-    // 合成电源瞬态电流轮廓
-    const ySumBase = 214;
-    const ampSum = 22;
-    ctx.fillStyle = "#a7f3d0";
-    ctx.font = "11px Consolas, Microsoft YaHei, sans-serif";
-    ctx.fillText("+5V 总瞬态电流合成轮廓（错相削减双路同时拉流）", padX, ySumBase - ampSum * 2 - 4);
+    const ampSum = Math.round(h * 0.09);
+    ctx.fillStyle = "#30d158";
+    ctx.font = "11px SF Mono, Consolas, Microsoft YaHei, sans-serif";
+    ctx.fillText("+5V 总瞬态电流合成轮廓（错相显著削减双路同时拉流峰值）", padX, r3 - ampSum * 2 - 7);
 
-    ctx.strokeStyle = "#10b981";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#30d158";
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    const steps = 260;
+    const steps = 280;
     for (let i = 0; i <= steps; i++) {
       const x = padX + (i / steps) * plotW;
       const p1 = ((i / steps) * periods + pwmPhaseAnim + 10) % 1;
       const p2 = ((i / steps) * periods + pwmPhaseAnim - coldShift + 10) % 1;
       const sum = (warmFrac > 0.002 && p1 < warmFrac ? 1 : 0) + (coldFrac > 0.002 && p2 < coldFrac ? 1 : 0);
-      const y = ySumBase - sum * ampSum;
+      const y = r3 - sum * ampSum;
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -407,19 +403,15 @@
     drawFrame();
   });
 
-  // 尊重系统减少动效偏好，但保证首屏静态波形清晰可读
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  for (let i = 0; i < 40; i++) stepRadar();
+  for (let i = 0; i < 42; i++) stepRadar();
   updateReadout();
   drawFrame();
 
   if (!reducedMotion) {
     setInterval(() => {
-      if (mode === "radar") {
-        stepRadar();
-      } else {
-        pwmPhaseAnim = (pwmPhaseAnim + 0.008) % 1;
-      }
+      if (mode === "radar") stepRadar();
+      else pwmPhaseAnim = (pwmPhaseAnim + 0.008) % 1;
       drawFrame();
     }, 85);
   }
