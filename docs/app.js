@@ -44,36 +44,54 @@
     });
   });
 
-  /* ==================== 2. 上线商业小程序 5 屏交互切换 ==================== */
+  /* ==================== 2. 上线商业小程序 5 屏交互切换（桌面+手机双向联动） ==================== */
   const activeScreen = document.getElementById("activeScreenImg");
   const activeCaption = document.getElementById("activeScreenCap");
-  const screenCards = document.querySelectorAll(".screen-card[data-src]");
+  const screenCards = Array.from(document.querySelectorAll(".screen-card[data-src]"));
+  const mobileTabs = Array.from(document.querySelectorAll(".mobile-tab[data-idx]"));
+  const mobTitle = document.getElementById("mobileScreenTitle");
+  const mobMeta = document.getElementById("mobileScreenMeta");
+  const mobDesc = document.getElementById("mobileScreenDesc");
 
   if (activeScreen && screenCards.length) {
+    let currentIdx = 0;
     let currentSrc = activeScreen.getAttribute("src");
     let currentCap = activeCaption ? activeCaption.textContent : "";
 
     activeScreen.addEventListener("click", () => openLightbox(currentSrc, currentCap));
 
-    screenCards.forEach((card) => {
-      card.addEventListener("click", () => {
-        const nextSrc = card.getAttribute("data-src");
-        const nextCap = card.getAttribute("data-cap") || "";
-        if (!nextSrc || nextSrc === currentSrc) return;
+    function selectScreen(idx) {
+      const card = screenCards[idx];
+      if (!card) return;
+      const nextSrc = card.getAttribute("data-src");
+      const nextCap = card.getAttribute("data-cap") || "";
+      if (!nextSrc) return;
 
-        screenCards.forEach((c) => c.classList.remove("active"));
-        card.classList.add("active");
+      currentIdx = idx;
+      screenCards.forEach((c, i) => c.classList.toggle("active", i === idx));
+      mobileTabs.forEach((t) => t.classList.toggle("active", Number(t.getAttribute("data-idx")) === idx));
 
-        activeScreen.style.opacity = "0.28";
-        setTimeout(() => {
-          currentSrc = nextSrc;
-          currentCap = nextCap;
-          activeScreen.src = nextSrc;
-          activeScreen.alt = nextCap;
-          if (activeCaption) activeCaption.textContent = nextCap;
-          activeScreen.style.opacity = "1";
-        }, 120);
-      });
+      if (mobTitle) mobTitle.textContent = card.querySelector("h3")?.textContent || "";
+      if (mobMeta) mobMeta.textContent = card.querySelector(".screen-meta")?.textContent || "";
+      if (mobDesc) mobDesc.textContent = card.querySelector("p")?.textContent || "";
+
+      if (nextSrc === currentSrc) return;
+      activeScreen.style.opacity = "0.28";
+      setTimeout(() => {
+        currentSrc = nextSrc;
+        currentCap = nextCap;
+        activeScreen.src = nextSrc;
+        activeScreen.alt = nextCap;
+        if (activeCaption) activeCaption.textContent = nextCap;
+        activeScreen.style.opacity = "1";
+      }, 110);
+    }
+
+    screenCards.forEach((card, idx) => {
+      card.addEventListener("click", () => selectScreen(idx));
+    });
+    mobileTabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectScreen(Number(tab.getAttribute("data-idx"))));
     });
   }
 

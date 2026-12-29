@@ -10,7 +10,10 @@
 <body>
   <header class="nav">
     <div class="nav-inner">
-      <a class="nav-brand" href="#hero">张俊豪</a>
+      <a class="nav-brand" href="#hero">
+        <span>张俊豪</span>
+        <span class="nav-brand-tag">个人作品集</span>
+      </a>
       <nav class="nav-menu" aria-label="主导航">
         <a href="#app-showcase">上线小程序</a>
         <a href="#oscilloscope">实时示波器</a>
@@ -26,8 +29,16 @@
     <!-- 第 1 幕：纯白 Keynote 首屏 Hero + 三联真机上线小程序 -->
     <section id="hero" class="hero">
       <div class="wrap">
-        <p class="hero-subline">广州理工 · 电子信息工程 · 嵌入式软件研发实习生</p>
-        <h1 class="hero-title">从 60GHz 毫米波雷达，<br>到商用级端云闭环。</h1>
+        <div class="identity-pill">
+          <img src="images/avatar.jpg" alt="张俊豪">
+          <span>张俊豪的嵌入式工程作品集</span>
+          <span class="identity-pill-sep">|</span>
+          <span class="identity-pill-sub">广州理工 · 电子信息工程</span>
+        </div>
+        <h1 class="hero-title">
+          你好，我是张俊豪。
+          <span class="hero-title-muted">把 60GHz 雷达与 ESP32-S3，做到商用级落地。</span>
+        </h1>
         <p class="hero-lead">
           聚焦 ESP32-S3（ESP-IDF / FreeRTOS）商业化量产固件。推进 RDA-SS01 助眠台灯与多型号康养雷达矩阵由原型走向实机夜测落地，打通硬件排错、低内存 OTA 与已上线微信小程序全链路。
         </p>
@@ -79,10 +90,24 @@
 
         <div class="showcase-grid">
           <div class="showcase-phone-col">
+            <div class="mobile-screen-tabs" role="tablist" aria-label="移动端小程序界面切换">
+              <button class="mobile-tab active" type="button" data-idx="0">实时体征</button>
+              <button class="mobile-tab" type="button" data-idx="1">日报告</button>
+              <button class="mobile-tab" type="button" data-idx="2">周报告</button>
+              <button class="mobile-tab" type="button" data-idx="3">月报告</button>
+              <button class="mobile-tab" type="button" data-idx="4">4G 控制</button>
+            </div>
             <div class="device-frame showcase-phone">
               <img id="activeScreenImg" src="images/app-radar-live.jpg" alt="睡眠雷达首页 · 实时心率、呼吸、体动与空间位置坐标">
             </div>
             <p id="activeScreenCap" class="showcase-caption">睡眠雷达首页 · 实时心率 85 bpm、呼吸 15 rpm、体动状态与空间坐标</p>
+            <div class="mobile-active-detail" aria-live="polite">
+              <div class="mobile-active-detail-top">
+                <h3 id="mobileScreenTitle">实时体征监测首页</h3>
+                <span id="mobileScreenMeta">MQTT / TDengine</span>
+              </div>
+              <p id="mobileScreenDesc">实时回传心率、呼吸、体动等级、人员存在、情绪与 REM 入睡状态，并同步显示空间位置 X/Y 与距离坐标。</p>
+            </div>
           </div>
 
           <div class="screen-selector" role="tablist" aria-label="上线小程序功能场景切换">
@@ -192,24 +217,22 @@
         </div>
 
         <div class="bento-grid">
-          <div class="studio-slot span-6" data-photo-base="images/lamp-product" data-caption="RDA-SS01 睡眠雷达 AI 助眠台灯整机成品实拍">
+          <div class="studio-slot has-photo span-6" data-photo-base="images/lamp-product" data-caption="RDA-SS01 睡眠雷达助眠台灯整机、iCAN 国二奖牌与专利受理书">
             <div class="studio-placeholder">
               <div class="studio-model">RDA-SS01</div>
-              <div class="studio-sub">整机成品影棚展位 · 放入实拍图自动生效</div>
-              <span class="studio-slot-file">images/lamp-product.*</span>
+              <div class="studio-sub">整机成品影棚展位</div>
             </div>
-            <img class="studio-photo" alt="RDA-SS01 睡眠雷达 AI 助眠台灯整机成品实拍">
-            <span class="studio-badge">整机实拍 · 点击放大</span>
+            <img class="studio-photo" src="images/lamp-product.jpg" alt="RDA-SS01 睡眠雷达助眠台灯整机、iCAN 国二奖牌与专利受理书">
+            <span class="studio-badge">整机实拍 &amp; iCAN 奖牌 · 点击放大</span>
           </div>
 
-          <div class="studio-slot tone-light span-6" data-photo-base="images/lamp-pcb" data-caption="RDA-SS01 双代主板（HTR3229 / TM1637）与星型供电布局">
+          <div class="studio-slot has-photo tone-light span-6" data-photo-base="images/lamp-pcb" data-caption="RDA-SS01 双色温 LED 灯盘与白色圆形主板 PCB 拆解特写">
             <div class="studio-placeholder">
               <div class="studio-model">REA-DA60B41</div>
-              <div class="studio-sub">双代主板与星型供电展位 · 放入实拍图自动生效</div>
-              <span class="studio-slot-file">images/lamp-pcb.*</span>
+              <div class="studio-sub">双色温灯盘与圆形 PCB 展位</div>
             </div>
-            <img class="studio-photo" alt="RDA-SS01 双代主板（HTR3229 / TM1637）与星型供电布局">
-            <span class="studio-badge">主板实拍 · 点击放大</span>
+            <img class="studio-photo" src="images/lamp-pcb.jpg" alt="RDA-SS01 双色温 LED 灯盘与白色圆形主板 PCB 拆解特写">
+            <span class="studio-badge">灯盘与圆形 PCB · 点击放大</span>
           </div>
 
           <div class="bento-card span-6">
@@ -255,24 +278,13 @@
         </div>
 
         <div class="bento-grid">
-          <div class="studio-slot span-6" data-photo-base="images/radar-product" data-caption="60GHz 毫米波康养雷达产品族（睡眠 / 跌倒 / 轨迹多型号）">
+          <div class="studio-slot has-photo span-12" data-photo-base="images/radar-product" data-caption="60GHz 毫米波康养雷达商用产品族（圆/方两款外壳与绿/蓝双代主板）">
             <div class="studio-placeholder">
               <div class="studio-model">R60ABD1 / AFD1 / BFD1</div>
-              <div class="studio-sub">康养雷达产品族展位 · 放入实拍图自动生效</div>
-              <span class="studio-slot-file">images/radar-product.*</span>
+              <div class="studio-sub">康养雷达产品族与双代主板实拍</div>
             </div>
-            <img class="studio-photo" alt="60GHz 毫米波康养雷达产品族（睡眠 / 跌倒 / 轨迹多型号）">
-            <span class="studio-badge">雷达成品 · 点击放大</span>
-          </div>
-
-          <div class="studio-slot tone-light span-6" data-photo-base="images/radar-pcb" data-caption="康养雷达商用主板（ESP32-S3 + ML307C 4G + GPIO45 硬件识别）">
-            <div class="studio-placeholder">
-              <div class="studio-model">REA-SS01 / SF02</div>
-              <div class="studio-sub">4G 双网主板展位 · 放入实拍图自动生效</div>
-              <span class="studio-slot-file">images/radar-pcb.*</span>
-            </div>
-            <img class="studio-photo" alt="康养雷达商用主板（ESP32-S3 + ML307C 4G + GPIO45 硬件识别）">
-            <span class="studio-badge">主板实拍 · 点击放大</span>
+            <img class="studio-photo" src="images/radar-product.jpg" alt="60GHz 毫米波康养雷达商用产品族（圆/方两款外壳与绿/蓝双代主板）">
+            <span class="studio-badge">雷达成品 &amp; 双代主板 · 点击放大</span>
           </div>
 
           <div class="bento-card span-4">
@@ -344,14 +356,13 @@
           </div>
 
           <div>
-            <div class="studio-slot tone-light" data-photo-base="images/bench-debug" data-caption="示波器 PWM 波形实测与多批次样机桌面夜测联调现场">
+            <div class="studio-slot has-photo tone-light" data-photo-base="images/mspm0-car" data-caption="2026 全国电赛广东二等奖 · TI MSPM0G3507 + K230 闭环 PID 实车">
               <div class="studio-placeholder">
-                <div class="studio-model">Bench &amp; Scope</div>
-                <div class="studio-sub">示波器实测与联调工位展位</div>
-                <span class="studio-slot-file">images/bench-debug.*</span>
+                <div class="studio-model">MSPM0 + K230</div>
+                <div class="studio-sub">全国电赛实车实拍</div>
               </div>
-              <img class="studio-photo" alt="示波器 PWM 波形实测与多批次样机桌面夜测联调现场">
-              <span class="studio-badge">实测现场 · 点击放大</span>
+              <img class="studio-photo" src="images/mspm0-car.jpg" alt="2026 全国电赛广东二等奖 · TI MSPM0G3507 + K230 闭环 PID 实车">
+              <span class="studio-badge">2026 电赛实车 · 点击放大</span>
             </div>
 
             <div class="honor-list" aria-label="竞赛获奖与实习经历">
