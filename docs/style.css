@@ -993,7 +993,30 @@ button { font-family: inherit; }
 
 .studio-slot.aspect-hero { aspect-ratio: 16 / 9.5; }
 .studio-slot.aspect-wide { aspect-ratio: 16 / 9.2; }
-.studio-slot.aspect-car { aspect-ratio: 3 / 2; }
+.studio-slot.aspect-car { aspect-ratio: 4 / 3; }
+
+.car-gallery {
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.studio-slot.aspect-car-tall {
+  height: 100%;
+  min-height: 210px;
+}
+
+.studio-photo.photo-k230 {
+  object-position: center 34%;
+}
+
+.car-gallery .studio-badge {
+  left: 12px;
+  bottom: 12px;
+  font-size: 11.5px;
+  padding: 5px 11px;
+}
 
 .studio-photo {
   width: 100%;
@@ -1262,6 +1285,9 @@ button { font-family: inherit; }
   .seg-btn { font-size: 12px; padding: 7px 12px; }
   .bento-card { padding: 24px 20px; border-radius: 20px; }
   .studio-slot { border-radius: 20px; }
+  .car-gallery { grid-template-columns: 1.25fr 1fr; gap: 10px; }
+  .studio-slot.aspect-car-tall { min-height: 156px; }
+  .car-gallery .studio-badge { left: 8px; bottom: 8px; font-size: 10.5px; padding: 4px 8px; }
   .studio-badge { font-size: 11.5px; left: 12px; bottom: 12px; padding: 5px 11px; }
   .footer { padding: 40px 0 46px; }
 }
