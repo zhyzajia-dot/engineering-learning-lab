@@ -199,9 +199,9 @@
         {
           tag: "NODE 04 · OTA & CLOUD",
           title: "11KB 低堆直写 & 云平台",
-          short: "esp_ota_* 底层直写与 EMQX 入库",
+          short: "esp_ota 底层直写与 EMQX 入库",
           badge: "极限低内存量产级",
-          desc: "面对剩余仅 11KB 内部堆导致常规 OTA 失败的难题，重构为 esp_ota_* 底层直写（4KB 栈缓冲 + MD5 + 0xE9 镜像头校验）；云端经 EMQX 汇入 MySQL 与 TDengine 时序库，实时驱动小程序。",
+          desc: "面对剩余仅 11KB 内部堆导致常规 OTA 失败的难题，重构为 esp_ota 底层直写（4KB 栈缓冲 + MD5 + 0xE9 镜像头校验）；云端经 EMQX 汇入 MySQL 与 TDengine 时序库，实时驱动小程序。",
           metrics: [["11 KB", "可用内部堆稳定升级"], ["4 KB", "栈缓冲直写分片"], ["TDengine", "高频体征时序入库"]],
         },
       ],

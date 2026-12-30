@@ -122,7 +122,7 @@
           </div>
           <div>
             <div class="figure-val" data-count-to="11" data-decimals="0" data-suffix=" KB 堆">11 KB 堆</div>
-            <div class="figure-label">极限低内存环境<br>esp_ota_* 底层直写</div>
+            <div class="figure-label">极限低内存环境<br>esp_ota 底层直写</div>
           </div>
           <div>
             <div class="figure-val">20 kHz / 180°</div>
@@ -260,7 +260,7 @@
             <button class="arch-node" type="button" data-node="3">
               <span class="node-tag">NODE 04</span>
               <h3>11KB 低堆直写 &amp; 云平台</h3>
-              <p>esp_ota_* 底层直写与 EMQX 入库</p>
+              <p>esp_ota 底层直写与 EMQX 入库</p>
             </button>
           </div>
 
@@ -363,7 +363,7 @@
           <div class="bento-card bento-dark span-12 reveal">
             <div class="bento-metric">32 万+ 项回归 · 11 KB 堆 OTA</div>
             <h3>串口防截断与低内存底层直写升级</h3>
-            <p>修复串口负载字节误判帧尾截断问题，实现按长度收帧、坏包重同步并通过 <strong>22 万+ 收帧与 10.5 万+ 心率窗口 Python 自动化回归</strong>。针对仅余 <strong>11KB 内部堆</strong> 的极限 OTA 失败场景，重构为 <strong>esp_ota_* 底层直写</strong>（4KB 栈缓冲 + MD5 + 0xE9 校验），稳定支撑量产升级。</p>
+            <p>修复串口负载字节误判帧尾截断问题，实现按长度收帧、坏包重同步并通过 <strong>22 万+ 收帧与 10.5 万+ 心率窗口 Python 自动化回归</strong>。针对仅余 <strong>11KB 内部堆</strong> 的极限 OTA 失败场景，重构为 <strong>esp_ota 底层直写</strong>（4KB 栈缓冲 + MD5 + 0xE9 校验），稳定支撑量产升级。</p>
           </div>
         </div>
       </div>

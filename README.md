@@ -47,7 +47,7 @@ engineering-learning-lab/
 商业化量产代码按保密要求不予公开，核心架构、量化指标与硬件排错过程已整理至 **[在线作品集](https://zhyzajia-dot.github.io/engineering-learning-lab/)**：
 
 - **RDA-SS01 睡眠雷达 AI 助眠台灯（《光眠智芯》）** — *2026 iCAN 全国总决赛二等奖*：非对称双尺度体动 EMA、S0~S4 渐进声光助眠与 4 态起夜微光、内部 DRAM 栈写 Flash 安全校验、20kHz/11-bit 180° 错相调光、雷达 300mA 脉冲耦合 +5V 排错与仓库瘦身净减 11.4 万行。
-- **60GHz 毫米波康养雷达商用平台（R60ABD1 / AFD1 / BFD1）**：GPIO45 一码多板、Wi-Fi/ML307C 4G 双网容灾、串口防截断（32 万+ 项回归验证）、11KB 剩余堆 `esp_ota_*` 底层直写与端云小程序闭环联调。
+- **60GHz 毫米波康养雷达商用平台（R60ABD1 / AFD1 / BFD1）**：GPIO45 一码多板、Wi-Fi/ML307C 4G 双网容灾、串口防截断（32 万+ 项回归验证）、11KB 剩余堆 `esp_ota` 底层直写与端云小程序闭环联调。
 
 ---
 
